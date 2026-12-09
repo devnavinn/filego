@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button"
 import { PdfDropzone } from "@/components/tools/pdf-dropzone"
 import { PdfPageThumbnails } from "@/components/tools/pdf-page-thumbnails"
 import { downloadBlob, pdfBytesToBlob, replaceExtension } from "@/lib/pdf-tool-utils"
+import { friendlyPdfError, loadPdfForEditing } from "@/lib/pdf-load"
 
 export function PdfExtractPagesTool() {
     const [file, setFile] = useState<File | null>(null)
@@ -39,7 +40,7 @@ export function PdfExtractPagesTool() {
 
         try {
             const bytes = await file.arrayBuffer()
-            const source = await PDFDocument.load(bytes)
+            const source = await loadPdfForEditing(bytes)
             const keepIndices = Array.from(selectedPages).sort((a, b) => a - b)
 
             const doc = await PDFDocument.create()
@@ -49,7 +50,7 @@ export function PdfExtractPagesTool() {
             const output = await doc.save()
             downloadBlob(pdfBytesToBlob(output), replaceExtension(file.name, "pdf"))
         } catch (err) {
-            setError(err instanceof Error ? err.message : "Could not read this PDF. Make sure it isn't password protected.")
+            setError(friendlyPdfError(err, "Could not read this PDF. Make sure it isn't password protected."))
         } finally {
             setIsSaving(false)
         }

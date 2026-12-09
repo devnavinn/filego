@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button"
 import { formatBytes } from "@/lib/image-utils"
 import { downloadBlob, pdfBytesToBlob } from "@/lib/pdf-tool-utils"
 import { useFileLimits } from "@/hooks/use-file-limits"
+import { FriendlyPdfError, friendlyPdfError, isPdfFile, loadPdfForEditing } from "@/lib/pdf-load"
 
 type FileEntry = { id: string; file: File }
 
@@ -19,9 +20,12 @@ export function PdfMergeTool() {
     const inputRef = useRef<HTMLInputElement | null>(null)
 
     function addFiles(fileList: FileList | null) {
-        const files = allowFiles(Array.from(fileList ?? []).filter((f) => f.type === "application/pdf"), { existing: entries.length })
+        const all = Array.from(fileList ?? [])
+        const pdfs = all.filter(isPdfFile)
+        const skipped = all.length - pdfs.length
+        const files = allowFiles(pdfs, { existing: entries.length })
+        setError(skipped > 0 ? `${skipped} file${skipped > 1 ? "s were" : " was"} skipped because only PDF files can be merged.` : null)
         if (files.length === 0) return
-        setError(null)
         setEntries((prev) => [...prev, ...files.map((file) => ({ id: crypto.randomUUID(), file }))])
     }
 
@@ -49,7 +53,12 @@ export function PdfMergeTool() {
 
             for (const entry of entries) {
                 const bytes = await entry.file.arrayBuffer()
-                const doc = await PDFDocument.load(bytes)
+                let doc
+                try {
+                    doc = await loadPdfForEditing(bytes)
+                } catch (err) {
+                    throw new FriendlyPdfError(`"${entry.file.name}": ${friendlyPdfError(err, "this file could not be read.")}`)
+                }
                 const pages = await merged.copyPages(doc, doc.getPageIndices())
                 pages.forEach((page) => merged.addPage(page))
             }
@@ -57,7 +66,7 @@ export function PdfMergeTool() {
             const bytes = await merged.save()
             downloadBlob(pdfBytesToBlob(bytes), "merged.pdf")
         } catch (err) {
-            setError(err instanceof Error ? err.message : "Could not merge these PDFs. Make sure they aren't password protected.")
+            setError(friendlyPdfError(err, "Could not merge these PDFs. Please try again."))
         } finally {
             setIsMerging(false)
         }
@@ -88,7 +97,7 @@ export function PdfMergeTool() {
                     <input
                         ref={inputRef}
                         type="file"
-                        accept="application/pdf"
+                        accept="application/pdf,.pdf"
                         multiple
                         className="hidden"
                         onChange={(e) => {

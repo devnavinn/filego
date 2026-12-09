@@ -6,8 +6,9 @@ import { ArrowDown, ArrowUp, Combine, Download, Music, Upload, X } from "lucide-
 
 import { Button } from "@/components/ui/button"
 import { FFmpegStatus } from "@/components/tools/ffmpeg-status"
-import { useFFmpeg } from "@/lib/use-ffmpeg"
+import { friendlyMediaError, inputFileName, runFfmpeg, useFFmpeg } from "@/lib/use-ffmpeg"
 import { bytesToBlob } from "@/lib/video-tool-utils"
+import { isAudioFile } from "@/lib/audio-tool-utils"
 import { formatBytes } from "@/lib/image-utils"
 import { downloadBlob } from "@/lib/pdf-tool-utils"
 import { useFileLimits } from "@/hooks/use-file-limits"
@@ -23,7 +24,11 @@ export function AudioMergerTool() {
     const [error, setError] = useState<string | null>(null)
 
     function addFiles(fileList: FileList | null) {
-        const files = allowFiles(Array.from(fileList ?? []).filter((f) => f.type.startsWith("audio/")), { existing: entries.length })
+        const all = Array.from(fileList ?? [])
+        const audios = all.filter(isAudioFile)
+        const skipped = all.length - audios.length
+        setError(skipped > 0 ? `${skipped} file${skipped > 1 ? "s were" : " was"} skipped because ${skipped > 1 ? "they aren't audio files" : "it isn't an audio file"}.` : null)
+        const files = allowFiles(audios, { existing: entries.length })
         if (files.length === 0) return
         setOutput(null)
         setEntries((prev) => [...prev, ...files.map((file) => ({ id: crypto.randomUUID(), file }))])
@@ -55,8 +60,7 @@ export function AudioMergerTool() {
             const inputNames: string[] = []
 
             for (let i = 0; i < entries.length; i++) {
-                const ext = entries[i].file.name.split(".").pop() || "mp3"
-                const name = `input${i}.${ext}`
+                const name = inputFileName(entries[i].file, i, "mp3")
                 await ffmpeg.writeFile(name, await fetchFile(entries[i].file))
                 inputNames.push(name)
             }
@@ -79,7 +83,7 @@ export function AudioMergerTool() {
                 "output.mp3"
             )
 
-            await ffmpeg.exec(args)
+            await runFfmpeg(ffmpeg, args, "Could not merge these audio files.")
 
             const data = await ffmpeg.readFile("output.mp3")
             const blob = bytesToBlob(data as Uint8Array, "audio/mpeg")
@@ -88,7 +92,7 @@ export function AudioMergerTool() {
             for (const name of inputNames) await ffmpeg.deleteFile(name)
             await ffmpeg.deleteFile("output.mp3")
         } catch (err) {
-            setError(err instanceof Error ? err.message : "Could not merge these audio files.")
+            setError(friendlyMediaError(err, "Could not merge these audio files."))
         } finally {
             setIsProcessing(false)
         }
@@ -116,7 +120,7 @@ export function AudioMergerTool() {
                         <p className="text-xs text-muted-foreground">Add at least 2 audio files</p>
                         <input
                             type="file"
-                            accept="audio/*"
+                            accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.opus,.flac,.wma,.aiff,.amr"
                             multiple
                             className="hidden"
                             onChange={(e) => {

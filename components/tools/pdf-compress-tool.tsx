@@ -17,6 +17,7 @@ import { PdfDropzone } from "@/components/tools/pdf-dropzone"
 import { formatBytes } from "@/lib/image-utils"
 import { downloadBlob, pdfBytesToBlob, replaceExtension } from "@/lib/pdf-tool-utils"
 import { usePdfJs, type PdfJsLib } from "@/lib/use-pdfjs"
+import { friendlyPdfError, loadPdfForEditing } from "@/lib/pdf-load"
 
 type Level = "low" | "recommended" | "high" | "target"
 
@@ -155,7 +156,7 @@ export function PdfCompressTool() {
     }
 
     async function compressLossless(bytes: ArrayBuffer) {
-        const doc = await PDFDocument.load(bytes)
+        const doc = await loadPdfForEditing(bytes)
         return doc.save({ useObjectStreams: true })
     }
 
@@ -226,7 +227,7 @@ export function PdfCompressTool() {
                 setResult({ blob: pdfBytesToBlob(output) })
             }
         } catch (err) {
-            setError(err instanceof Error ? err.message : "Could not compress this PDF. Make sure it isn't password protected.")
+            setError(friendlyPdfError(err, "Could not compress this PDF. Make sure it isn't password protected."))
         } finally {
             setIsCompressing(false)
             setProgress("")

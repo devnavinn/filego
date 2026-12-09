@@ -1,7 +1,16 @@
+import { MediaToolError } from "@/lib/use-ffmpeg"
+
 export type VideoMeta = {
     duration: number
     width: number
     height: number
+}
+
+const VIDEO_EXTENSIONS = /\.(mp4|m4v|mov|webm|mkv|avi|wmv|flv|3gp|mpe?g|ts|mts|m2ts|ogv)$/i
+
+/** Browsers often leave the MIME type empty for MKV/AVI/etc., so also check the extension. */
+export function isVideoFile(file: File) {
+    return file.type.startsWith("video/") || VIDEO_EXTENSIONS.test(file.name)
 }
 
 export function getVideoMeta(file: File): Promise<VideoMeta & { url: string }> {
@@ -14,7 +23,13 @@ export function getVideoMeta(file: File): Promise<VideoMeta & { url: string }> {
         }
         video.onerror = () => {
             URL.revokeObjectURL(url)
-            reject(new Error("Could not read this video file."))
+            reject(
+                new MediaToolError(
+                    isVideoFile(file)
+                        ? "Your browser can't preview this video format. Convert it to MP4 with the Video Converter first."
+                        : "This isn't a video file. Please choose a video such as MP4, MOV or WEBM."
+                )
+            )
         }
         video.src = url
     })

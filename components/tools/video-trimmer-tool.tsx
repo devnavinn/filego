@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button"
 import { VideoDropzone } from "@/components/tools/video-dropzone"
 import { VideoTimelineTrimmer } from "@/components/tools/video-timeline-trimmer"
 import { FFmpegStatus } from "@/components/tools/ffmpeg-status"
-import { useFFmpeg } from "@/lib/use-ffmpeg"
+import { friendlyMediaError, inputFileName, runFfmpeg, useFFmpeg } from "@/lib/use-ffmpeg"
 import {
     getVideoMeta,
     generateVideoThumbnails,
@@ -79,7 +79,7 @@ export function VideoTrimmerTool() {
                 setIsGeneratingThumbnails(false)
             }
         } catch (err) {
-            setError(err instanceof Error ? err.message : "Could not load this video.")
+            setError(friendlyMediaError(err, "Could not load this video."))
         }
     }
 
@@ -165,21 +165,23 @@ export function VideoTrimmerTool() {
 
         try {
             const ffmpeg = await ensureLoaded()
-            const ext = file.name.split(".").pop() || "mp4"
-            const inputName = `input.${ext}`
-            const outputName = `output.${ext === "mov" || ext === "avi" ? "mp4" : ext}`
+            const inputName = inputFileName(file, 0, "mp4")
+            // Always MP4: H.264/AAC can't go into WEBM/AVI containers, which made those trims fail.
+            const outputName = "output.mp4"
 
             await ffmpeg.writeFile(inputName, await fetchFile(file))
 
             const [start, end] = range
-            await ffmpeg.exec([
-                "-i", inputName,
+            // Seeking before -i jumps straight to the start instead of decoding everything before it.
+            await runFfmpeg(ffmpeg, [
                 "-ss", start.toFixed(2),
-                "-to", end.toFixed(2),
-                "-c:v", "libx264",
+                "-i", inputName,
+                "-t", (end - start).toFixed(2),
+                "-c:v", "libx264", "-preset", "veryfast",
                 "-c:a", "aac",
+                "-movflags", "+faststart",
                 outputName,
-            ])
+            ], "Could not trim this video.")
 
             const data = await ffmpeg.readFile(outputName)
             const blob = bytesToBlob(data as Uint8Array, "video/mp4")
@@ -188,7 +190,7 @@ export function VideoTrimmerTool() {
             await ffmpeg.deleteFile(inputName)
             await ffmpeg.deleteFile(outputName)
         } catch (err) {
-            setError(err instanceof Error ? err.message : "Could not trim this video.")
+            setError(friendlyMediaError(err, "Could not trim this video."))
         } finally {
             setIsProcessing(false)
         }

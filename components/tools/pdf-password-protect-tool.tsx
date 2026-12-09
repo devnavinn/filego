@@ -1,13 +1,13 @@
 "use client"
 
 import { useState } from "react"
-import { PDFDocument } from "@cantoo/pdf-lib"
 import { Eye, EyeOff, Lock } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { PdfDropzone } from "@/components/tools/pdf-dropzone"
 import { downloadBlob, pdfBytesToBlob, replaceExtension } from "@/lib/pdf-tool-utils"
+import { friendlyPdfError, loadPdfForEditing } from "@/lib/pdf-load"
 
 export function PdfPasswordProtectTool() {
     const [file, setFile] = useState<File | null>(null)
@@ -29,7 +29,7 @@ export function PdfPasswordProtectTool() {
 
         try {
             const bytes = await file.arrayBuffer()
-            const doc = await PDFDocument.load(bytes)
+            const doc = await loadPdfForEditing(bytes)
 
             doc.encrypt({
                 userPassword: password,
@@ -42,7 +42,7 @@ export function PdfPasswordProtectTool() {
             const output = await doc.save()
             downloadBlob(pdfBytesToBlob(output), replaceExtension(file.name, "pdf"))
         } catch (err) {
-            setError(err instanceof Error ? err.message : "Could not protect this PDF.")
+            setError(friendlyPdfError(err, "Could not protect this PDF."))
         } finally {
             setIsSaving(false)
         }

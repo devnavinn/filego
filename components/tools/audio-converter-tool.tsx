@@ -7,8 +7,8 @@ import { Download, Music, RefreshCw } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { AudioDropzone } from "@/components/tools/audio-dropzone"
 import { FFmpegStatus } from "@/components/tools/ffmpeg-status"
-import { useFFmpeg } from "@/lib/use-ffmpeg"
-import { getAudioMeta } from "@/lib/audio-tool-utils"
+import { friendlyMediaError, inputFileName, runFfmpeg, useFFmpeg } from "@/lib/use-ffmpeg"
+import { getAudioMeta, isAudioFile } from "@/lib/audio-tool-utils"
 import { bytesToBlob } from "@/lib/video-tool-utils"
 import { formatBytes } from "@/lib/image-utils"
 import { downloadBlob, replaceExtension } from "@/lib/pdf-tool-utils"
@@ -50,7 +50,14 @@ export function AudioConverterTool() {
             setPreviewUrl(info.url)
             setDuration(info.duration)
         } catch (err) {
-            setError(err instanceof Error ? err.message : "Could not load this audio file.")
+            if (isAudioFile(next)) {
+                // The browser can't play it (e.g. WMA, AMR), but ffmpeg can still process it.
+                setFile(next)
+                setPreviewUrl(null)
+                setDuration(0)
+            } else {
+                setError(friendlyMediaError(err, "Could not load this audio file."))
+            }
         }
     }
 
@@ -63,13 +70,12 @@ export function AudioConverterTool() {
 
         try {
             const ffmpeg = await ensureLoaded()
-            const ext = file.name.split(".").pop() || "mp3"
-            const inputName = `input.${ext}`
+            const inputName = inputFileName(file, 0, "mp3")
             const outputName = `output.${format}`
             const config = FORMATS[format]
 
             await ffmpeg.writeFile(inputName, await fetchFile(file))
-            await ffmpeg.exec(config.args(inputName, outputName))
+            await runFfmpeg(ffmpeg, config.args(inputName, outputName), "Could not convert this audio file.")
 
             const data = await ffmpeg.readFile(outputName)
             const blob = bytesToBlob(data as Uint8Array, config.mime)
@@ -78,7 +84,7 @@ export function AudioConverterTool() {
             await ffmpeg.deleteFile(inputName)
             await ffmpeg.deleteFile(outputName)
         } catch (err) {
-            setError(err instanceof Error ? err.message : "Could not convert this audio file.")
+            setError(friendlyMediaError(err, "Could not convert this audio file."))
         } finally {
             setIsProcessing(false)
         }

@@ -31,6 +31,7 @@ import {
 import { FORM_TEMPLATES, type FormTemplate } from "@/lib/pdf-form-templates"
 import type { BuildTool, DetectedField, FieldValue, FormPage, McqQuiz, NewFormField } from "@/lib/pdf-form-types"
 import { cn } from "@/lib/utils"
+import { friendlyPdfError } from "@/lib/pdf-load"
 
 type Mode = "fill" | "build"
 
@@ -134,7 +135,7 @@ export function PdfFormsTool({ initialTemplateId, initialMode }: PdfFormsToolPro
             setBuildTool("text-field")
             setMode(fields.length > 0 ? "fill" : "build")
         } catch (err) {
-            setError(err instanceof Error ? err.message : "Could not read this PDF.")
+            setError(friendlyPdfError(err, "Could not read this PDF.", { keepUnknown: true }))
         } finally {
             setIsLoadingFile(false)
         }
@@ -180,7 +181,7 @@ export function PdfFormsTool({ initialTemplateId, initialMode }: PdfFormsToolPro
             setBuildTool("select")
             setMode("build")
         } catch (err) {
-            setError(err instanceof Error ? err.message : "Could not create this template.")
+            setError(friendlyPdfError(err, "Could not create this template.", { keepUnknown: true }))
         } finally {
             setIsLoadingFile(false)
         }
@@ -223,7 +224,7 @@ export function PdfFormsTool({ initialTemplateId, initialMode }: PdfFormsToolPro
             setMode("fill")
             setShowMcqBuilder(false)
         } catch (err) {
-            setError(err instanceof Error ? err.message : "Could not create this quiz.")
+            setError(friendlyPdfError(err, "Could not create this quiz.", { keepUnknown: true }))
         } finally {
             setIsLoadingFile(false)
         }
@@ -277,7 +278,7 @@ export function PdfFormsTool({ initialTemplateId, initialMode }: PdfFormsToolPro
             downloadBlob(pdfBytesToBlob(bytes), replaceExtension(file.name, "filled.pdf"))
             setWarnings(fillWarnings)
         } catch (err) {
-            setError(err instanceof Error ? err.message : "Could not fill this PDF.")
+            setError(friendlyPdfError(err, "Could not fill this PDF.", { keepUnknown: true }))
         } finally {
             setIsExporting(false)
         }
@@ -294,7 +295,7 @@ export function PdfFormsTool({ initialTemplateId, initialMode }: PdfFormsToolPro
             const bytes = await addFieldsAndExport(buffer, newFields, flattenNewFields)
             downloadBlob(pdfBytesToBlob(bytes), replaceExtension(file.name, "form.pdf"))
         } catch (err) {
-            setError(err instanceof Error ? err.message : "Could not add fields to this PDF.")
+            setError(friendlyPdfError(err, "Could not add fields to this PDF.", { keepUnknown: true }))
         } finally {
             setIsExporting(false)
         }

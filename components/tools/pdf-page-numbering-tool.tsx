@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { PDFDocument, rgb, StandardFonts } from "@cantoo/pdf-lib"
+import { rgb, StandardFonts } from "@cantoo/pdf-lib"
 import { Hash } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
@@ -16,6 +16,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/components/ui/select"
+import { friendlyPdfError, loadPdfForEditing } from "@/lib/pdf-load"
 
 type Position = "bottom-center" | "bottom-right" | "bottom-left" | "top-center" | "top-right" | "top-left"
 type Format = "number" | "page-of" | "page-of-total"
@@ -56,7 +57,7 @@ export function PdfPageNumberingTool() {
 
         try {
             const bytes = await file.arrayBuffer()
-            const doc = await PDFDocument.load(bytes)
+            const doc = await loadPdfForEditing(bytes)
             const font = await doc.embedFont(StandardFonts.Helvetica)
             const size = Number(fontSize)
             const pages = doc.getPages()
@@ -82,7 +83,7 @@ export function PdfPageNumberingTool() {
             const output = await doc.save()
             downloadBlob(pdfBytesToBlob(output), replaceExtension(file.name, "pdf"))
         } catch (err) {
-            setError(err instanceof Error ? err.message : "Could not number this PDF. Make sure it isn't password protected.")
+            setError(friendlyPdfError(err, "Could not number this PDF. Make sure it isn't password protected."))
         } finally {
             setIsSaving(false)
         }

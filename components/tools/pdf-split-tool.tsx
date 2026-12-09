@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input"
 import { PdfDropzone } from "@/components/tools/pdf-dropzone"
 import { PdfPageThumbnails } from "@/components/tools/pdf-page-thumbnails"
 import { downloadBlob, pdfBytesToBlob } from "@/lib/pdf-tool-utils"
+import { friendlyPdfError, loadPdfForEditing } from "@/lib/pdf-load"
 
 function parseGroups(input: string, pageCount: number): number[][] {
     const groups: number[][] = []
@@ -72,7 +73,7 @@ export function PdfSplitTool() {
 
         try {
             const bytes = await file.arrayBuffer()
-            const source = await PDFDocument.load(bytes)
+            const source = await loadPdfForEditing(bytes)
 
             if (groups.length === 1) {
                 const doc = await PDFDocument.create()
@@ -95,7 +96,7 @@ export function PdfSplitTool() {
                 downloadBlob(blob, "split-pdfs.zip")
             }
         } catch (err) {
-            setError(err instanceof Error ? err.message : "Could not split this PDF. Make sure it isn't password protected.")
+            setError(friendlyPdfError(err, "Could not split this PDF. Make sure it isn't password protected."))
         } finally {
             setIsSplitting(false)
         }

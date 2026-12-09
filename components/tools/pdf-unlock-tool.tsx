@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { PdfDropzone } from "@/components/tools/pdf-dropzone"
 import { downloadBlob, pdfBytesToBlob, replaceExtension } from "@/lib/pdf-tool-utils"
+import { friendlyPdfError } from "@/lib/pdf-load"
 
 export function PdfUnlockTool() {
     const [file, setFile] = useState<File | null>(null)
@@ -36,7 +37,7 @@ export function PdfUnlockTool() {
             const doc = await PDFDocument.load(bytes, { ignoreEncryption: true })
             setIsEncrypted(doc.isEncrypted)
         } catch (err) {
-            setError(err instanceof Error ? err.message : "Could not read this PDF.")
+            setError(friendlyPdfError(err, "Could not read this PDF."))
         } finally {
             setIsChecking(false)
         }

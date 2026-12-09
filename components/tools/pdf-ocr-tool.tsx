@@ -17,6 +17,7 @@ import { usePdfJs } from "@/lib/use-pdfjs"
 import { canvasToBlob, downloadBlob } from "@/lib/image-tool-utils"
 import { fileToBase64 } from "@/lib/file-to-base64"
 import { textToImageBlob, textToPdfBlob } from "@/lib/text-export"
+import { friendlyPdfError } from "@/lib/pdf-load"
 
 type Status =
     | { kind: "idle" }
@@ -122,7 +123,7 @@ export function PdfOcrTool() {
             setPageCount(recognizedPages.length)
             setStatus({ kind: "idle" })
         } catch (err) {
-            setStatus({ kind: "error", message: err instanceof Error ? err.message : "Could not process this PDF." })
+            setStatus({ kind: "error", message: friendlyPdfError(err, "Could not process this PDF.", { keepUnknown: true }) })
         }
     }
 

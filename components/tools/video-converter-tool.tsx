@@ -7,8 +7,8 @@ import { Download, RefreshCw, Video } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { VideoDropzone } from "@/components/tools/video-dropzone"
 import { FFmpegStatus } from "@/components/tools/ffmpeg-status"
-import { useFFmpeg } from "@/lib/use-ffmpeg"
-import { getVideoMeta, bytesToBlob, type VideoMeta } from "@/lib/video-tool-utils"
+import { friendlyMediaError, inputFileName, runFfmpeg, useFFmpeg } from "@/lib/use-ffmpeg"
+import { getVideoMeta, bytesToBlob, type VideoMeta, isVideoFile } from "@/lib/video-tool-utils"
 import { formatBytes } from "@/lib/image-utils"
 import { downloadBlob, replaceExtension } from "@/lib/pdf-tool-utils"
 
@@ -64,7 +64,14 @@ export function VideoConverterTool() {
             setPreviewUrl(info.url)
             setMeta(info)
         } catch (err) {
-            setError(err instanceof Error ? err.message : "Could not load this video.")
+            if (isVideoFile(next)) {
+                // The browser can't preview it (e.g. MKV, AVI), but ffmpeg can still process it.
+                setFile(next)
+                setPreviewUrl(null)
+                setMeta(null)
+            } else {
+                setError(friendlyMediaError(err, "Could not load this video."))
+            }
         }
     }
 
@@ -77,13 +84,12 @@ export function VideoConverterTool() {
 
         try {
             const ffmpeg = await ensureLoaded()
-            const ext = file.name.split(".").pop() || "mp4"
-            const inputName = `input.${ext}`
+            const inputName = inputFileName(file, 0, "mp4")
             const outputName = `output.${format}`
             const config = FORMATS[format]
 
             await ffmpeg.writeFile(inputName, await fetchFile(file))
-            await ffmpeg.exec(config.args(inputName, outputName))
+            await runFfmpeg(ffmpeg, config.args(inputName, outputName), "Could not convert this video.")
 
             const data = await ffmpeg.readFile(outputName)
             const blob = bytesToBlob(data as Uint8Array, config.mime)
@@ -92,7 +98,7 @@ export function VideoConverterTool() {
             await ffmpeg.deleteFile(inputName)
             await ffmpeg.deleteFile(outputName)
         } catch (err) {
-            setError(err instanceof Error ? err.message : "Could not convert this video.")
+            setError(friendlyMediaError(err, "Could not convert this video."))
         } finally {
             setIsProcessing(false)
         }

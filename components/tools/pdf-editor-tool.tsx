@@ -25,6 +25,7 @@ import { downloadBlob, pdfBytesToBlob, replaceExtension } from "@/lib/pdf-tool-u
 import { exportEditedPdf } from "@/lib/pdf-editor-export"
 import type { EditorElement, EditorPage, EditorTool } from "@/lib/pdf-editor-types"
 import { cn } from "@/lib/utils"
+import { friendlyPdfError } from "@/lib/pdf-load"
 
 type PendingImage = { dataUrl: string; mimeType: "image/png" | "image/jpeg"; width: number; height: number }
 
@@ -127,7 +128,7 @@ export function PdfEditorTool() {
             setSelectedElementId(null)
             setTool("edit-text")
         } catch (err) {
-            setError(err instanceof Error ? err.message : "Could not read this PDF.")
+            setError(friendlyPdfError(err, "Could not read this PDF.", { keepUnknown: true }))
         } finally {
             setIsLoadingFile(false)
         }
@@ -160,7 +161,7 @@ export function PdfEditorTool() {
             setPendingImage(pending)
             setTool("image")
         } catch (err) {
-            setError(err instanceof Error ? err.message : "Could not read this image.")
+            setError(friendlyPdfError(err, "Could not read this image.", { keepUnknown: true }))
         }
     }
 
@@ -218,7 +219,7 @@ export function PdfEditorTool() {
             const bytes = await exportEditedPdf(buffer, pages, elements)
             downloadBlob(pdfBytesToBlob(bytes), replaceExtension(file.name, "edited.pdf"))
         } catch (err) {
-            setError(err instanceof Error ? err.message : "Could not export this PDF.")
+            setError(friendlyPdfError(err, "Could not export this PDF.", { keepUnknown: true }))
         } finally {
             setIsExporting(false)
         }

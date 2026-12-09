@@ -27,7 +27,7 @@ export const VideoDropzone = forwardRef<HTMLVideoElement, VideoDropzoneProps>(fu
     previewUrl = null,
     meta = null,
     onClear,
-    accept = "video/*",
+    accept = "video/*,.mkv,.avi,.wmv,.flv,.3gp,.ts,.mts,.m2ts",
     hint = "MP4, MOV, WEBM, or AVI",
     className,
     showControls = true,
@@ -70,6 +70,11 @@ export const VideoDropzone = forwardRef<HTMLVideoElement, VideoDropzoneProps>(fu
                 <div className="flex items-center justify-between gap-3 border-t border-border/60 px-4 py-2.5">
                     <div className="min-w-0">
                         <p className="truncate text-xs font-medium">{file.name}</p>
+                        {!previewUrl && (
+                            <p className="text-[11px] text-muted-foreground">
+                                Preview isn&apos;t available in your browser for this format, but you can still process it.
+                            </p>
+                        )}
                         <p className="text-[11px] text-muted-foreground">
                             {formatBytes(file.size)}
                             {meta && ` · ${formatDuration(meta.duration)}${meta.width > 0 ? ` · ${meta.width}x${meta.height}` : ""}`}

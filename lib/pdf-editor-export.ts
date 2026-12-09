@@ -1,6 +1,7 @@
 import { degrees, PDFDocument, rgb, StandardFonts, type PDFFont, type PDFPage } from "@cantoo/pdf-lib"
 
 import type { EditorElement, EditorPage } from "@/lib/pdf-editor-types"
+import { loadPdfForEditing } from "@/lib/pdf-load"
 
 function hexToRgb(hex: string) {
     const parsed = hex.replace("#", "")
@@ -109,7 +110,7 @@ export async function exportEditedPdf(
     pages: EditorPage[],
     elements: EditorElement[]
 ): Promise<Uint8Array> {
-    const source = await PDFDocument.load(sourceBytes)
+    const source = await loadPdfForEditing(sourceBytes)
     const output = await PDFDocument.create()
     const fonts = {
         regular: await output.embedFont(StandardFonts.Helvetica),

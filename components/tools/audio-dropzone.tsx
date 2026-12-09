@@ -27,7 +27,7 @@ export function AudioDropzone({
     previewUrl = null,
     meta = null,
     onClear,
-    accept = "audio/*",
+    accept = "audio/*,.mp3,.wav,.m4a,.aac,.ogg,.opus,.flac,.wma,.aiff,.amr",
     hint = "MP3, WAV, M4A, or OGG",
     className,
 }: AudioDropzoneProps) {
@@ -61,6 +61,11 @@ export function AudioDropzone({
                 <div className="flex items-center justify-between gap-3">
                     <div className="min-w-0">
                         <p className="truncate text-xs font-medium">{file.name}</p>
+                        {!previewUrl && (
+                            <p className="text-[11px] text-muted-foreground">
+                                Preview isn&apos;t available in your browser for this format, but you can still process it.
+                            </p>
+                        )}
                         <p className="text-[11px] text-muted-foreground">
                             {formatBytes(file.size)}
                             {meta && ` · ${formatDuration(meta.duration)}`}

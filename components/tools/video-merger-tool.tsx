@@ -6,8 +6,8 @@ import { ArrowDown, ArrowUp, Combine, Download, FileVideo, Upload, Video, X } fr
 
 import { Button } from "@/components/ui/button"
 import { FFmpegStatus } from "@/components/tools/ffmpeg-status"
-import { useFFmpeg } from "@/lib/use-ffmpeg"
-import { getVideoMeta, bytesToBlob } from "@/lib/video-tool-utils"
+import { MediaToolError, friendlyMediaError, inputFileName, probeStreams, removeFiles, runFfmpeg, useFFmpeg } from "@/lib/use-ffmpeg"
+import { bytesToBlob, isVideoFile } from "@/lib/video-tool-utils"
 import { formatBytes } from "@/lib/image-utils"
 import { downloadBlob } from "@/lib/pdf-tool-utils"
 import { useFileLimits } from "@/hooks/use-file-limits"
@@ -23,7 +23,11 @@ export function VideoMergerTool() {
     const [error, setError] = useState<string | null>(null)
 
     function addFiles(fileList: FileList | null) {
-        const files = allowFiles(Array.from(fileList ?? []).filter((f) => f.type.startsWith("video/")), { existing: entries.length })
+        const all = Array.from(fileList ?? [])
+        const videos = all.filter(isVideoFile)
+        const skipped = all.length - videos.length
+        setError(skipped > 0 ? `${skipped} file${skipped > 1 ? "s were" : " was"} skipped because ${skipped > 1 ? "they aren't videos" : "it isn't a video"}.` : null)
+        const files = allowFiles(videos, { existing: entries.length })
         if (files.length === 0) return
         setOutput(null)
         setEntries((prev) => [...prev, ...files.map((file) => ({ id: crypto.randomUUID(), file }))])
@@ -52,17 +56,24 @@ export function VideoMergerTool() {
 
         try {
             const ffmpeg = await ensureLoaded()
-            const firstMeta = await getVideoMeta(entries[0].file)
-            const width = firstMeta.width % 2 === 0 ? firstMeta.width : firstMeta.width - 1
-            const height = firstMeta.height % 2 === 0 ? firstMeta.height : firstMeta.height - 1
-
             const inputNames: string[] = []
+            const metas: Awaited<ReturnType<typeof probeStreams>>[] = []
             for (let i = 0; i < entries.length; i++) {
-                const ext = entries[i].file.name.split(".").pop() || "mp4"
-                const name = `input${i}.${ext}`
+                const name = inputFileName(entries[i].file, i, "mp4")
                 await ffmpeg.writeFile(name, await fetchFile(entries[i].file))
                 inputNames.push(name)
+                const info = await probeStreams(ffmpeg, name)
+                if (!info.hasVideo) {
+                    throw new MediaToolError(`"${entries[i].file.name}" has no video track, so it can't be merged.`)
+                }
+                metas.push(info)
             }
+            const hasAudio = metas.map((meta) => meta.hasAudio)
+
+            // Every clip is fitted (not stretched) into the first clip's frame size.
+            const even = (n: number) => Math.max(2, n - (n % 2))
+            const width = even(metas[0].width || 1280)
+            const height = even(metas[0].height || 720)
 
             const args: string[] = []
             inputNames.forEach((name) => args.push("-i", name))
@@ -70,8 +81,16 @@ export function VideoMergerTool() {
             const streamLabels: string[] = []
             const filterParts: string[] = []
             inputNames.forEach((_, i) => {
-                filterParts.push(`[${i}:v]scale=${width}:${height},setsar=1[v${i}]`)
-                filterParts.push(`[${i}:a]aformat=sample_rates=44100:channel_layouts=stereo[a${i}]`)
+                filterParts.push(
+                    `[${i}:v]scale=${width}:${height}:force_original_aspect_ratio=decrease,` +
+                    `pad=${width}:${height}:(ow-iw)/2:(oh-ih)/2,setsar=1,fps=30,format=yuv420p[v${i}]`
+                )
+                // Clips without sound (e.g. screen recordings) get matching silence so they can still be joined.
+                filterParts.push(
+                    hasAudio[i]
+                        ? `[${i}:a]aformat=sample_rates=44100:channel_layouts=stereo[a${i}]`
+                        : `anullsrc=r=44100:cl=stereo,atrim=duration=${Math.max(0.1, metas[i].duration || 0).toFixed(3)}[a${i}]`
+                )
                 streamLabels.push(`[v${i}][a${i}]`)
             })
             filterParts.push(`${streamLabels.join("")}concat=n=${inputNames.length}:v=1:a=1[outv][outa]`)
@@ -80,23 +99,19 @@ export function VideoMergerTool() {
                 "-filter_complex", filterParts.join(";"),
                 "-map", "[outv]", "-map", "[outa]",
                 "-c:v", "libx264", "-preset", "veryfast", "-c:a", "aac",
+                "-movflags", "+faststart",
                 "output.mp4"
             )
 
-            await ffmpeg.exec(args)
+            await runFfmpeg(ffmpeg, args, "Could not merge these videos.")
 
             const data = await ffmpeg.readFile("output.mp4")
             const blob = bytesToBlob(data as Uint8Array, "video/mp4")
             setOutput({ blob, url: URL.createObjectURL(blob) })
 
-            for (const name of inputNames) await ffmpeg.deleteFile(name)
-            await ffmpeg.deleteFile("output.mp4")
+            await removeFiles(ffmpeg, [...inputNames, "output.mp4"])
         } catch (err) {
-            setError(
-                err instanceof Error
-                    ? err.message
-                    : "Could not merge these videos. Make sure each clip has an audio track."
-            )
+            setError(friendlyMediaError(err, "Could not merge these videos."))
         } finally {
             setIsProcessing(false)
         }
@@ -124,7 +139,7 @@ export function VideoMergerTool() {
                         <p className="text-xs text-muted-foreground">Add at least 2 video files</p>
                         <input
                             type="file"
-                            accept="video/*"
+                            accept="video/*,.mkv,.avi,.wmv,.flv,.3gp,.ts,.mts,.m2ts"
                             multiple
                             className="hidden"
                             onChange={(e) => {

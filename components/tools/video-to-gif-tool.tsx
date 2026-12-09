@@ -9,7 +9,7 @@ import { Slider } from "@/components/ui/slider"
 import { VideoDropzone } from "@/components/tools/video-dropzone"
 import { FFmpegStatus } from "@/components/tools/ffmpeg-status"
 import { ToolSegmentedControl } from "@/components/tools/tool-segmented-control"
-import { useFFmpeg } from "@/lib/use-ffmpeg"
+import { friendlyMediaError, inputFileName, runFfmpeg, useFFmpeg } from "@/lib/use-ffmpeg"
 import { getVideoMeta, formatDuration, bytesToBlob, type VideoMeta } from "@/lib/video-tool-utils"
 import { formatBytes } from "@/lib/image-utils"
 import { downloadBlob } from "@/lib/pdf-tool-utils"
@@ -47,7 +47,7 @@ export function VideoToGifTool() {
             setMeta(info)
             setRange([0, Math.min(info.duration, MAX_GIF_SECONDS)])
         } catch (err) {
-            setError(err instanceof Error ? err.message : "Could not load this video.")
+            setError(friendlyMediaError(err, "Could not load this video."))
         }
     }
 
@@ -60,8 +60,7 @@ export function VideoToGifTool() {
 
         try {
             const ffmpeg = await ensureLoaded()
-            const ext = file.name.split(".").pop() || "mp4"
-            const inputName = `input.${ext}`
+            const inputName = inputFileName(file, 0, "mp4")
 
             await ffmpeg.writeFile(inputName, await fetchFile(file))
 
@@ -69,17 +68,17 @@ export function VideoToGifTool() {
             const duration = (end - start).toFixed(2)
             const filter = `fps=${fps},scale=${width}:-1:flags=lanczos`
 
-            await ffmpeg.exec([
+            await runFfmpeg(ffmpeg, [
                 "-ss", start.toFixed(2), "-t", duration, "-i", inputName,
                 "-vf", `${filter},palettegen`, "palette.png",
-            ])
+            ], "Could not convert this video to GIF.")
 
-            await ffmpeg.exec([
+            await runFfmpeg(ffmpeg, [
                 "-ss", start.toFixed(2), "-t", duration, "-i", inputName,
                 "-i", "palette.png",
                 "-filter_complex", `${filter}[x];[x][1:v]paletteuse`,
                 "output.gif",
-            ])
+            ], "Could not convert this video to GIF.")
 
             const data = await ffmpeg.readFile("output.gif")
             const blob = bytesToBlob(data as Uint8Array, "image/gif")
@@ -89,7 +88,7 @@ export function VideoToGifTool() {
             await ffmpeg.deleteFile("palette.png")
             await ffmpeg.deleteFile("output.gif")
         } catch (err) {
-            setError(err instanceof Error ? err.message : "Could not convert this video to GIF.")
+            setError(friendlyMediaError(err, "Could not convert this video to GIF."))
         } finally {
             setIsProcessing(false)
         }

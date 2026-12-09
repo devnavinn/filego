@@ -5,6 +5,7 @@ import { CheckCircle2, Circle, Loader2, RotateCw } from "lucide-react"
 
 import { sizeCanvasForViewport, usePdfJs } from "@/lib/use-pdfjs"
 import { cn } from "@/lib/utils"
+import { friendlyPdfError } from "@/lib/pdf-load"
 
 type PageThumb = { pageIndex: number; url: string }
 
@@ -67,7 +68,7 @@ export function PdfPageThumbnails({
                     setThumbs((prev) => [...prev, { pageIndex: i - 1, url }])
                 }
             } catch (err) {
-                if (!cancelled) setError(err instanceof Error ? err.message : "Could not read this PDF.")
+                if (!cancelled) setError(friendlyPdfError(err, "Could not read this PDF."))
             } finally {
                 if (!cancelled) setIsRendering(false)
             }

@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button"
 import { GenericFileDropzone } from "@/components/tools/generic-file-dropzone"
 import { usePdfJs, type PdfJsTextItem } from "@/lib/use-pdfjs"
 import { downloadBlob, replaceExtension } from "@/lib/pdf-tool-utils"
+import { friendlyPdfError } from "@/lib/pdf-load"
 
 type Row = { y: number; items: PdfJsTextItem[] }
 
@@ -119,7 +120,7 @@ export function PdfToExcelTool() {
                 new Blob([buffer2], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" })
             )
         } catch (err) {
-            setError(err instanceof Error ? err.message : "Could not read this PDF.")
+            setError(friendlyPdfError(err, "Could not read this PDF."))
         } finally {
             setIsConverting(false)
         }

@@ -7,8 +7,8 @@ import { Download, Minimize2, Video } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { VideoDropzone } from "@/components/tools/video-dropzone"
 import { FFmpegStatus } from "@/components/tools/ffmpeg-status"
-import { useFFmpeg } from "@/lib/use-ffmpeg"
-import { getVideoMeta, bytesToBlob, type VideoMeta } from "@/lib/video-tool-utils"
+import { friendlyMediaError, inputFileName, runFfmpeg, useFFmpeg } from "@/lib/use-ffmpeg"
+import { getVideoMeta, bytesToBlob, type VideoMeta, isVideoFile } from "@/lib/video-tool-utils"
 import { formatBytes } from "@/lib/image-utils"
 import { downloadBlob, replaceExtension } from "@/lib/pdf-tool-utils"
 
@@ -56,7 +56,14 @@ export function VideoCompressorTool() {
             setPreviewUrl(info.url)
             setMeta(info)
         } catch (err) {
-            setError(err instanceof Error ? err.message : "Could not load this video.")
+            if (isVideoFile(next)) {
+                // The browser can't preview it (e.g. MKV, AVI), but ffmpeg can still process it.
+                setFile(next)
+                setPreviewUrl(null)
+                setMeta(null)
+            } else {
+                setError(friendlyMediaError(err, "Could not load this video."))
+            }
         }
     }
 
@@ -69,8 +76,7 @@ export function VideoCompressorTool() {
 
         try {
             const ffmpeg = await ensureLoaded()
-            const ext = file.name.split(".").pop() || "mp4"
-            const inputName = `input.${ext}`
+            const inputName = inputFileName(file, 0, "mp4")
             const outputName = "output.mp4"
 
             await ffmpeg.writeFile(inputName, await fetchFile(file))
@@ -82,7 +88,7 @@ export function VideoCompressorTool() {
             if (resOption.height) args.push("-vf", `scale=-2:${resOption.height}`)
             args.push("-c:a", "aac", "-b:a", "128k", outputName)
 
-            await ffmpeg.exec(args)
+            await runFfmpeg(ffmpeg, args, "Could not compress this video.")
 
             const data = await ffmpeg.readFile(outputName)
             const blob = bytesToBlob(data as Uint8Array, "video/mp4")
@@ -91,7 +97,7 @@ export function VideoCompressorTool() {
             await ffmpeg.deleteFile(inputName)
             await ffmpeg.deleteFile(outputName)
         } catch (err) {
-            setError(err instanceof Error ? err.message : "Could not compress this video.")
+            setError(friendlyMediaError(err, "Could not compress this video."))
         } finally {
             setIsProcessing(false)
         }

@@ -8,8 +8,8 @@ import { Button } from "@/components/ui/button"
 import { Slider } from "@/components/ui/slider"
 import { AudioDropzone } from "@/components/tools/audio-dropzone"
 import { FFmpegStatus } from "@/components/tools/ffmpeg-status"
-import { useFFmpeg } from "@/lib/use-ffmpeg"
-import { getAudioMeta } from "@/lib/audio-tool-utils"
+import { friendlyMediaError, inputFileName, runFfmpeg, useFFmpeg } from "@/lib/use-ffmpeg"
+import { getAudioMeta, isAudioFile } from "@/lib/audio-tool-utils"
 import { bytesToBlob } from "@/lib/video-tool-utils"
 import { downloadBlob, replaceExtension } from "@/lib/pdf-tool-utils"
 
@@ -40,7 +40,14 @@ export function VolumeBoosterTool() {
             setPreviewUrl(info.url)
             setDuration(info.duration)
         } catch (err) {
-            setError(err instanceof Error ? err.message : "Could not load this audio file.")
+            if (isAudioFile(next)) {
+                // The browser can't play it (e.g. WMA, AMR), but ffmpeg can still process it.
+                setFile(next)
+                setPreviewUrl(null)
+                setDuration(0)
+            } else {
+                setError(friendlyMediaError(err, "Could not load this audio file."))
+            }
         }
     }
 
@@ -53,12 +60,12 @@ export function VolumeBoosterTool() {
 
         try {
             const ffmpeg = await ensureLoaded()
-            const ext = file.name.split(".").pop() || "mp3"
-            const inputName = `input.${ext}`
-            const outputName = `output.${ext}`
+            const inputName = inputFileName(file, 0, "mp3")
+            // The result is always MP3 (that's the encoder below), whatever the input format.
+            const outputName = "output.mp3"
 
             await ffmpeg.writeFile(inputName, await fetchFile(file))
-            await ffmpeg.exec(["-i", inputName, "-af", `volume=${(boost / 100).toFixed(2)}`, "-c:a", "libmp3lame", "-q:a", "2", outputName])
+            await runFfmpeg(ffmpeg, ["-i", inputName, "-af", `volume=${(boost / 100).toFixed(2)}`, "-c:a", "libmp3lame", "-q:a", "2", outputName], "Could not boost this audio file.")
 
             const data = await ffmpeg.readFile(outputName)
             const blob = bytesToBlob(data as Uint8Array, "audio/mpeg")
@@ -67,7 +74,7 @@ export function VolumeBoosterTool() {
             await ffmpeg.deleteFile(inputName)
             await ffmpeg.deleteFile(outputName)
         } catch (err) {
-            setError(err instanceof Error ? err.message : "Could not boost this audio file.")
+            setError(friendlyMediaError(err, "Could not boost this audio file."))
         } finally {
             setIsProcessing(false)
         }

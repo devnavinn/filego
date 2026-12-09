@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { degrees, PDFDocument, rgb, StandardFonts } from "@cantoo/pdf-lib"
+import { degrees, rgb, StandardFonts } from "@cantoo/pdf-lib"
 import { Droplets } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input"
 import { Slider } from "@/components/ui/slider"
 import { PdfDropzone } from "@/components/tools/pdf-dropzone"
 import { downloadBlob, pdfBytesToBlob, replaceExtension } from "@/lib/pdf-tool-utils"
+import { friendlyPdfError, loadPdfForEditing } from "@/lib/pdf-load"
 
 function hexToRgb(hex: string) {
     const parsed = hex.replace("#", "")
@@ -40,7 +41,7 @@ export function PdfWatermarkTool() {
 
         try {
             const bytes = await file.arrayBuffer()
-            const doc = await PDFDocument.load(bytes)
+            const doc = await loadPdfForEditing(bytes)
             const font = await doc.embedFont(StandardFonts.HelveticaBold)
             const watermarkColor = hexToRgb(color)
             const textWidth = font.widthOfTextAtSize(text, fontSize)
@@ -61,7 +62,7 @@ export function PdfWatermarkTool() {
             const output = await doc.save()
             downloadBlob(pdfBytesToBlob(output), replaceExtension(file.name, "pdf"))
         } catch (err) {
-            setError(err instanceof Error ? err.message : "Could not watermark this PDF. Make sure it isn't password protected.")
+            setError(friendlyPdfError(err, "Could not watermark this PDF. Make sure it isn't password protected."))
         } finally {
             setIsSaving(false)
         }

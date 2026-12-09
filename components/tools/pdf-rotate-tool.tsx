@@ -1,13 +1,14 @@
 "use client"
 
 import { useState } from "react"
-import { degrees, PDFDocument } from "@cantoo/pdf-lib"
+import { degrees } from "@cantoo/pdf-lib"
 import { RotateCw } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { PdfDropzone } from "@/components/tools/pdf-dropzone"
 import { PdfPageThumbnails } from "@/components/tools/pdf-page-thumbnails"
 import { downloadBlob, pdfBytesToBlob, replaceExtension } from "@/lib/pdf-tool-utils"
+import { friendlyPdfError, loadPdfForEditing } from "@/lib/pdf-load"
 
 export function PdfRotateTool() {
     const [file, setFile] = useState<File | null>(null)
@@ -44,7 +45,7 @@ export function PdfRotateTool() {
 
         try {
             const bytes = await file.arrayBuffer()
-            const doc = await PDFDocument.load(bytes)
+            const doc = await loadPdfForEditing(bytes)
             const pages = doc.getPages()
 
             pages.forEach((page, index) => {
@@ -57,7 +58,7 @@ export function PdfRotateTool() {
             const output = await doc.save()
             downloadBlob(pdfBytesToBlob(output), replaceExtension(file.name, "pdf"))
         } catch (err) {
-            setError(err instanceof Error ? err.message : "Could not rotate this PDF. Make sure it isn't password protected.")
+            setError(friendlyPdfError(err, "Could not rotate this PDF. Make sure it isn't password protected."))
         } finally {
             setIsSaving(false)
         }
