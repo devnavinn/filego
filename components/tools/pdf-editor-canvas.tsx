@@ -3,10 +3,19 @@
 import { useEffect, useRef, useState } from "react"
 import { Move, X } from "lucide-react"
 
-import { sizeCanvasForViewport, type PdfJsLib, type PdfJsViewport } from "@/lib/use-pdfjs"
+import { sizeCanvasForViewport, type PdfJsLib, type PdfJsPage, type PdfJsViewport } from "@/lib/use-pdfjs"
 import type { EditorElement, EditorPage, EditorTool } from "@/lib/pdf-editor-types"
-import { DEFAULT_FONT_SIZE, DEFAULT_SHAPE_COLOR, DEFAULT_STROKE_WIDTH, DEFAULT_TEXT_COLOR } from "@/lib/pdf-editor-types"
-import { buildTextRuns, type TextRun } from "@/lib/pdf-editor-textlayer"
+import {
+    CSS_FONT_STACK,
+    DEFAULT_FONT_SIZE,
+    DEFAULT_HIGHLIGHT_COLOR,
+    DEFAULT_SHAPE_COLOR,
+    DEFAULT_STROKE_WIDTH,
+    DEFAULT_TEXT_COLOR,
+    HIGHLIGHT_OPACITY,
+    TEXT_LINE_HEIGHT,
+} from "@/lib/pdf-editor-types"
+import { buildTextRuns, hitTestRuns, sampleColors, type LoadedFontInfo, type TextRun } from "@/lib/pdf-editor-textlayer"
 import { cn } from "@/lib/utils"
 
 type PendingImage = { dataUrl: string; mimeType: "image/png" | "image/jpeg"; width: number; height: number }
@@ -41,6 +50,34 @@ function genId() {
     return crypto.randomUUID()
 }
 
+type PdfJsDoc = Awaited<ReturnType<PdfJsLib["getDocument"]>["promise"]>
+
+/** One parsed pdf.js document per File, shared by every page render instead of re-parsing each time. */
+const docCache = new WeakMap<File, Promise<PdfJsDoc>>()
+
+function loadDoc(pdfjsLib: PdfJsLib, file: File) {
+    let doc = docCache.get(file)
+    if (!doc) {
+        doc = file.arrayBuffer().then((buffer) => pdfjsLib.getDocument({ data: new Uint8Array(buffer) }).promise)
+        doc.catch(() => docCache.delete(file))
+        docCache.set(file, doc)
+    }
+    return doc
+}
+
+/** Reads the real font (name, bold/italic flags) pdf.js loaded while rendering the page. */
+function fontLookup(pdfPage: PdfJsPage) {
+    return (fontName: string): LoadedFontInfo => {
+        try {
+            const objs = pdfPage.commonObjs
+            if (!objs || !objs.has(fontName)) return null
+            return objs.get(fontName) as LoadedFontInfo
+        } catch {
+            return null
+        }
+    }
+}
+
 function boxScreenRect(viewport: PdfJsViewport, x: number, y: number, width: number, height: number) {
     const [x1, y1] = viewport.convertToViewportPoint(x, y)
     const [x2, y2] = viewport.convertToViewportPoint(x + width, y + height)
@@ -70,7 +107,11 @@ export function PdfEditorCanvas({
     const overlayRef = useRef<HTMLDivElement | null>(null)
     const [viewport, setViewport] = useState<PdfJsViewport | null>(null)
     const [error, setError] = useState<string | null>(null)
-    const [textRuns, setTextRuns] = useState<TextRun[]>([])
+    // Runs are tagged with the page they belong to, so a stale page's runs are never used.
+    const [textLayer, setTextLayer] = useState<{ pageKey: string; runs: TextRun[] } | null>(null)
+    const pageKey = `${file.name}:${file.size}:${file.lastModified}:${page.originalIndex}`
+    const textReady = textLayer?.pageKey === pageKey
+    const textRuns = textReady ? textLayer.runs : []
     const dragRef = useRef<DragState | null>(null)
 
     useEffect(() => {
@@ -79,15 +120,14 @@ export function PdfEditorCanvas({
         async function render() {
             setError(null)
             try {
-                const buffer = await file.arrayBuffer()
-                const doc = await pdfjsLib.getDocument({ data: new Uint8Array(buffer) }).promise
+                const doc = await loadDoc(pdfjsLib, file)
                 if (cancelled) return
 
                 const pdfPage = await doc.getPage(page.originalIndex + 1)
                 if (cancelled) return
 
                 const totalRotation = (pdfPage.rotate + page.rotationDelta) % 360
-                const containerWidth = overlayRef.current?.parentElement?.clientWidth ?? 700
+                const containerWidth = overlayRef.current?.parentElement?.parentElement?.clientWidth ?? 700
                 const baseViewport = pdfPage.getViewport({ scale: 1, rotation: totalRotation })
                 const scale = Math.min(1.6, Math.max(0.4, (containerWidth - 32) / baseViewport.width))
                 const finalViewport = pdfPage.getViewport({ scale, rotation: totalRotation })
@@ -95,13 +135,23 @@ export function PdfEditorCanvas({
                 const canvas = canvasRef.current
                 if (!canvas) return
                 const transform = sizeCanvasForViewport(canvas, finalViewport)
-                const ctx = canvas.getContext("2d")
+                const ctx = canvas.getContext("2d", { willReadFrequently: true })
                 if (!ctx) return
 
                 await pdfPage.render({ canvasContext: ctx, viewport: finalViewport, transform }).promise
                 if (cancelled) return
 
                 setViewport(finalViewport)
+
+                // Text runs are read AFTER rendering: only then has pdf.js loaded the
+                // page's fonts, which is how we learn each run's real weight/style.
+                try {
+                    const { items, styles } = await pdfPage.getTextContent()
+                    if (cancelled) return
+                    setTextLayer({ pageKey, runs: buildTextRuns(items, styles ?? {}, fontLookup(pdfPage)) })
+                } catch {
+                    if (!cancelled) setTextLayer({ pageKey, runs: [] })
+                }
             } catch (err) {
                 if (!cancelled) setError(err instanceof Error ? err.message : "Could not render this page.")
             }
@@ -112,35 +162,7 @@ export function PdfEditorCanvas({
         return () => {
             cancelled = true
         }
-    }, [pdfjsLib, file, page.originalIndex, page.rotationDelta])
-
-    useEffect(() => {
-        let cancelled = false
-
-        async function loadTextRuns() {
-            try {
-                const buffer = await file.arrayBuffer()
-                const doc = await pdfjsLib.getDocument({ data: new Uint8Array(buffer) }).promise
-                if (cancelled) return
-
-                const pdfPage = await doc.getPage(page.originalIndex + 1)
-                if (cancelled) return
-
-                const { items } = await pdfPage.getTextContent()
-                if (cancelled) return
-
-                setTextRuns(buildTextRuns(items))
-            } catch {
-                if (!cancelled) setTextRuns([])
-            }
-        }
-
-        loadTextRuns()
-
-        return () => {
-            cancelled = true
-        }
-    }, [pdfjsLib, file, page.originalIndex])
+    }, [pdfjsLib, file, page.originalIndex, page.rotationDelta, pageKey])
 
     useEffect(() => {
         function handleKeyDown(e: KeyboardEvent) {
@@ -178,48 +200,61 @@ export function PdfEditorCanvas({
 
         if (tool === "edit-text") {
             const [px, py] = toPdf(screen)
-            const hit = textRuns.find(
-                (run) => px >= run.x && px <= run.x + run.width && py >= run.y && py <= run.y + run.height
-            )
+            const hit = hitTestRuns(textRuns, px, py)
             if (!hit) return
 
-            const padding = hit.height * 0.15
-            const boxX = hit.x - padding
-            const boxY = hit.y - padding
-            const boxWidth = hit.width + padding * 2
-            const boxHeight = hit.height + padding * 2
+            // Already edited? Just jump back into that edit instead of stacking a duplicate.
+            const existing = elements.find((el) => el.type === "text" && el.sourceKey === hit.key)
+            if (existing) {
+                onSelectElement(existing.id)
+                return
+            }
 
-            const whiteoutId = genId()
+            const fs = hit.fontSize
+            const pad = Math.max(0.75, fs * 0.06)
+            const coverRect = boxScreenRect(viewport, hit.x - pad, hit.y - pad, hit.width + pad * 2, hit.height + pad * 2)
+            const glyphRect = boxScreenRect(viewport, hit.x, hit.y, hit.width, hit.height)
+            const { background } = sampleColors(canvasRef.current, coverRect, viewport.width)
+            const { ink } = sampleColors(canvasRef.current, glyphRect, viewport.width)
+
+            const coverId = genId()
             onCreateElement({
-                id: whiteoutId,
+                id: coverId,
                 pageId: page.id,
                 type: "whiteout",
-                x: boxX,
-                y: boxY,
-                width: boxWidth,
-                height: boxHeight,
-                color: "#ffffff",
+                x: hit.x - pad,
+                y: hit.y - pad,
+                width: hit.width + pad * 2,
+                height: hit.height + pad * 2,
+                color: background,
                 strokeWidth: 0,
                 filled: true,
             })
 
+            // Box laid out so the replacement's first baseline (y + height - fontSize)
+            // lands exactly on the original baseline.
             const textId = genId()
             onCreateElement({
                 id: textId,
                 pageId: page.id,
                 type: "text",
-                x: boxX,
-                y: boxY,
-                width: boxWidth,
-                height: boxHeight,
+                x: hit.x,
+                y: hit.baseline - hit.descent * fs,
+                width: hit.width + fs * 0.5,
+                height: fs + hit.descent * fs,
                 content: hit.str,
-                fontSize: Math.max(8, Math.round(hit.fontSize)),
-                color: DEFAULT_TEXT_COLOR,
-                bold: false,
+                fontSize: Math.round(fs * 10) / 10,
+                color: ink ?? DEFAULT_TEXT_COLOR,
+                bold: hit.bold,
+                italic: hit.italic,
+                underline: false,
+                fontFamily: hit.fontFamily,
+                sourceKey: hit.key,
+                coverId,
             })
 
             onSelectElement(textId)
-            onToolConsumed()
+            // Stay in edit-text mode so several pieces of text can be edited in a row.
             return
         }
 
@@ -241,6 +276,9 @@ export function PdfEditorCanvas({
                 fontSize: DEFAULT_FONT_SIZE,
                 color: DEFAULT_TEXT_COLOR,
                 bold: false,
+                italic: false,
+                underline: false,
+                fontFamily: "sans",
             })
             onSelectElement(id)
             onToolConsumed()
@@ -270,7 +308,7 @@ export function PdfEditorCanvas({
             return
         }
 
-        if (tool === "rect" || tool === "ellipse" || tool === "whiteout" || tool === "line") {
+        if (tool === "rect" || tool === "ellipse" || tool === "whiteout" || tool === "highlight" || tool === "line") {
             e.currentTarget.setPointerCapture(e.pointerId)
             const tempId = genId()
             dragRef.current = { mode: "create-box", tool, anchorScreen: screen, tempId }
@@ -288,9 +326,9 @@ export function PdfEditorCanvas({
                     y,
                     width: 1,
                     height: 1,
-                    color: tool === "whiteout" ? "#ffffff" : DEFAULT_SHAPE_COLOR,
+                    color: tool === "whiteout" ? "#ffffff" : tool === "highlight" ? DEFAULT_HIGHLIGHT_COLOR : DEFAULT_SHAPE_COLOR,
                     strokeWidth: DEFAULT_STROKE_WIDTH,
-                    filled: tool === "whiteout",
+                    filled: tool === "whiteout" || tool === "highlight",
                 })
             }
             onSelectElement(tempId)
@@ -339,11 +377,30 @@ export function PdfEditorCanvas({
     }
 
     function handleBackgroundPointerUp() {
+        const drag = dragRef.current
         dragRef.current = null
-        if (tool !== "select") onToolConsumed()
+
+        // A drawn whiteout box takes the colour of the page behind it (cream paper,
+        // a shaded table cell...), so it blends in instead of leaving a white patch.
+        if (drag?.mode === "create-box" && drag.tool === "whiteout" && viewport) {
+            const box = elements.find((el) => el.id === drag.tempId)
+            if (box && box.type === "whiteout") {
+                const rect = boxScreenRect(viewport, box.x, box.y, box.width, box.height)
+                const { background } = sampleColors(canvasRef.current, rect, viewport.width)
+                onUpdateElement(box.id, { color: background } as Partial<EditorElement>)
+            }
+        }
+
+        if (tool !== "select" && tool !== "edit-text") onToolConsumed()
     }
 
     function startMove(e: React.PointerEvent, element: EditorElement) {
+        if (element.type === "text" && (tool === "text" || tool === "edit-text")) {
+            // Clicking an existing text box while placing/editing text: focus it, don't stack a new one.
+            e.stopPropagation()
+            onSelectElement(element.id)
+            return
+        }
         if (tool !== "select") return
         e.stopPropagation()
         e.preventDefault()
@@ -447,12 +504,19 @@ export function PdfEditorCanvas({
                 onPointerUp={handleBackgroundPointerUp}
                 style={{ cursor: tool === "select" ? "default" : "crosshair" }}
             >
+                {viewport && tool === "edit-text" && textReady && textRuns.length === 0 && (
+                    <div className="pointer-events-none absolute inset-x-4 top-4 rounded-lg border border-border/60 bg-background/95 p-3 text-xs text-muted-foreground shadow-sm">
+                        No editable text found on this page — it is probably a scanned image. Run it through the OCR
+                        tool first, or use Whiteout + Text to cover and retype it.
+                    </div>
+                )}
+
                 {viewport && tool === "edit-text" &&
                     textRuns.map((run, i) => {
                         const rect = boxScreenRect(viewport, run.x, run.y, run.width, run.height)
                         return (
                             <div
-                                key={i}
+                                key={`${run.key}-${i}`}
                                 className="pointer-events-none absolute rounded-sm bg-primary/10 outline outline-1 outline-primary/30"
                                 style={{ left: rect.left, top: rect.top, width: rect.width, height: rect.height }}
                             />
@@ -534,6 +598,9 @@ export function PdfEditorCanvas({
                             >
                                 {element.type === "text" && (
                                     <textarea
+                                        autoFocus={isSelected}
+                                        wrap="off"
+                                        spellCheck={false}
                                         value={element.content}
                                         onChange={(e) => onUpdateElement(element.id, { content: e.target.value } as Partial<EditorElement>)}
                                         onPointerDown={(e) => {
@@ -543,11 +610,18 @@ export function PdfEditorCanvas({
                                             }
                                         }}
                                         placeholder="Type here"
-                                        className="h-full w-full resize-none border-0 bg-transparent p-0.5 leading-tight outline-none placeholder:text-muted-foreground/50"
+                                        className={cn(
+                                            "block h-full w-full resize-none overflow-hidden whitespace-pre border-0 bg-transparent p-0 outline-none placeholder:text-muted-foreground/50",
+                                            isSelected && tool !== "select" && "bg-primary/5 ring-1 ring-primary/40"
+                                        )}
                                         style={{
-                                            fontSize: rect.height && element.height ? (rect.width / element.width) * element.fontSize : element.fontSize,
+                                            fontSize: element.width ? (rect.width / element.width) * element.fontSize : element.fontSize,
+                                            lineHeight: TEXT_LINE_HEIGHT,
                                             color: element.color,
                                             fontWeight: element.bold ? 700 : 400,
+                                            fontStyle: element.italic ? "italic" : "normal",
+                                            textDecoration: element.underline ? "underline" : "none",
+                                            fontFamily: CSS_FONT_STACK[element.fontFamily ?? "sans"],
                                         }}
                                     />
                                 )}
@@ -568,7 +642,16 @@ export function PdfEditorCanvas({
                                     />
                                 )}
 
-                                {element.type === "whiteout" && <div className="pointer-events-none h-full w-full bg-white" />}
+                                {element.type === "whiteout" && (
+                                    <div className="pointer-events-none h-full w-full" style={{ backgroundColor: element.color || "#ffffff" }} />
+                                )}
+
+                                {element.type === "highlight" && (
+                                    <div
+                                        className="pointer-events-none h-full w-full mix-blend-multiply"
+                                        style={{ backgroundColor: element.color, opacity: HIGHLIGHT_OPACITY }}
+                                    />
+                                )}
 
                                 {element.type === "ellipse" && (
                                     <div

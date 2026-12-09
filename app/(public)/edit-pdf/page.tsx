@@ -6,7 +6,7 @@ import { AdSlot } from "@/components/ads/ad-slot";
 const path = "/edit-pdf";
 const title = "Edit PDF – Add Text, Images, Shapes & More Online | Filego";
 const description =
-  "Edit a PDF in your browser: add text, images, shapes, freehand drawing, and whiteout, plus rotate, reorder, and delete pages — all before downloading.";
+  "Edit existing PDF text in place — keeping its font, bold/italic, colour and background — or add text, images, signatures, highlights and shapes, then rotate, reorder and delete pages. Free, in your browser.";
 
 export const metadata = buildToolMetadata({
   path,
@@ -28,7 +28,9 @@ export default function EditPdfPage() {
     name: title,
     description,
     featureList: [
-      "Add text, images, shapes, and freehand drawing",
+      "Edit existing text while keeping its font weight, style, colour and background",
+      "Add text, images, signatures, highlights, shapes, and freehand drawing",
+      "Undo and redo every change",
       "Whiteout, rotate, reorder, and delete pages",
       "Browser-based local processing",
       "Instant download, no signup required",

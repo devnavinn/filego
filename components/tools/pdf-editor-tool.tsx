@@ -1,19 +1,24 @@
 "use client"
 
-import { useRef, useState } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 import {
     Bold,
     Circle,
     Download,
     Eraser,
+    Highlighter,
     ImagePlus,
+    Italic,
     Loader2,
     MinusSquare,
     MousePointer2,
     Pencil,
     PenLine,
     RectangleHorizontal,
+    Redo2,
     Type,
+    Underline,
+    Undo2,
 } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
@@ -23,7 +28,8 @@ import { PdfEditorCanvas } from "@/components/tools/pdf-editor-canvas"
 import { usePdfJs } from "@/lib/use-pdfjs"
 import { downloadBlob, pdfBytesToBlob, replaceExtension } from "@/lib/pdf-tool-utils"
 import { exportEditedPdf } from "@/lib/pdf-editor-export"
-import type { EditorElement, EditorPage, EditorTool } from "@/lib/pdf-editor-types"
+import type { EditorElement, EditorPage, EditorTool, FontFamily, TextElement } from "@/lib/pdf-editor-types"
+import { CSS_FONT_STACK, DEVANAGARI_FONT_FACE_CSS, TEXT_LINE_HEIGHT } from "@/lib/pdf-editor-types"
 import { cn } from "@/lib/utils"
 import { friendlyPdfError } from "@/lib/pdf-load"
 
@@ -37,9 +43,43 @@ const TOOLS: { value: EditorTool; label: string; icon: typeof MousePointer2 }[] 
     { value: "rect", label: "Rectangle", icon: RectangleHorizontal },
     { value: "ellipse", label: "Ellipse", icon: Circle },
     { value: "line", label: "Line", icon: MinusSquare },
-    { value: "draw", label: "Draw", icon: Pencil },
+    { value: "draw", label: "Draw / Sign", icon: Pencil },
+    { value: "highlight", label: "Highlight", icon: Highlighter },
     { value: "whiteout", label: "Whiteout", icon: Eraser },
 ]
+
+const FONT_FAMILIES: { value: FontFamily; label: string }[] = [
+    { value: "sans", label: "Sans (Helvetica)" },
+    { value: "serif", label: "Serif (Times)" },
+    { value: "mono", label: "Mono (Courier)" },
+]
+
+let measureCtx: CanvasRenderingContext2D | null = null
+
+/**
+ * Grows a text box (never shrinks it) so its content fits without wrapping,
+ * keeping the TOP edge fixed — so the first baseline stays exactly where it
+ * was (important for replaced text lining up with the original line).
+ */
+function fitTextBox(el: TextElement): TextElement {
+    if (typeof document === "undefined") return el
+    measureCtx ??= document.createElement("canvas").getContext("2d")
+    if (!measureCtx) return el
+
+    const fs = el.fontSize
+    measureCtx.font = `${el.italic ? "italic " : ""}${el.bold ? "700 " : "400 "}${fs}px ${CSS_FONT_STACK[el.fontFamily ?? "sans"]}`
+    const lines = el.content.split("\n")
+    const widest = Math.max(0, ...lines.map((line) => measureCtx!.measureText(line).width))
+
+    const neededWidth = widest + fs * 0.5
+    const neededHeight = (lines.length - 1) * fs * TEXT_LINE_HEIGHT + fs * 1.25
+    const width = Math.max(el.width, neededWidth)
+    const height = Math.max(el.height, neededHeight)
+    if (width === el.width && height === el.height) return el
+    return { ...el, width, height, y: el.y + el.height - height }
+}
+
+const HISTORY_LIMIT = 100
 
 function readAsDataUrl(file: File): Promise<string> {
     return new Promise((resolve, reject) => {
@@ -89,7 +129,85 @@ export function PdfEditorTool() {
     const [isLoadingFile, setIsLoadingFile] = useState(false)
     const [isExporting, setIsExporting] = useState(false)
     const [error, setError] = useState<string | null>(null)
+    const [notice, setNotice] = useState<string | null>(null)
     const imageInputRef = useRef<HTMLInputElement | null>(null)
+
+    // Undo/redo: snapshots of the element list. Rapid updates to the same element
+    // (dragging, typing) are coalesced into one step until there's a short pause.
+    const elementsRef = useRef<EditorElement[]>([])
+    const historyRef = useRef<{ past: EditorElement[][]; future: EditorElement[][] }>({ past: [], future: [] })
+    const lastChangeRef = useRef<{ key: string; at: number } | null>(null)
+    const [historySize, setHistorySize] = useState({ past: 0, future: 0 })
+
+    useEffect(() => {
+        elementsRef.current = elements
+    }, [elements])
+
+    const syncHistorySize = useCallback(() => {
+        const { past, future } = historyRef.current
+        setHistorySize({ past: past.length, future: future.length })
+    }, [])
+
+    const recordHistory = useCallback(
+        (coalesceKey?: string) => {
+            const now = Date.now()
+            const last = lastChangeRef.current
+            lastChangeRef.current = coalesceKey ? { key: coalesceKey, at: now } : null
+            if (coalesceKey && last?.key === coalesceKey && now - last.at < 800) return
+
+            const history = historyRef.current
+            history.past.push(elementsRef.current)
+            if (history.past.length > HISTORY_LIMIT) history.past.shift()
+            history.future = []
+            syncHistorySize()
+        },
+        [syncHistorySize]
+    )
+
+    const undo = useCallback(() => {
+        const history = historyRef.current
+        const previous = history.past.pop()
+        if (!previous) return
+        history.future.push(elementsRef.current)
+        lastChangeRef.current = null
+        elementsRef.current = previous
+        setElements(previous)
+        setSelectedElementId(null)
+        syncHistorySize()
+    }, [syncHistorySize])
+
+    const redo = useCallback(() => {
+        const history = historyRef.current
+        const next = history.future.pop()
+        if (!next) return
+        history.past.push(elementsRef.current)
+        lastChangeRef.current = null
+        elementsRef.current = next
+        setElements(next)
+        setSelectedElementId(null)
+        syncHistorySize()
+    }, [syncHistorySize])
+
+    useEffect(() => {
+        function handleKeyDown(e: KeyboardEvent) {
+            const key = e.key.toLowerCase()
+            if (!(e.metaKey || e.ctrlKey) || (key !== "z" && key !== "y")) return
+            const active = document.activeElement
+            // Inside a text box, let the browser's own text undo work.
+            if (active && (active.tagName === "TEXTAREA" || active.tagName === "INPUT")) return
+            e.preventDefault()
+            if (e.key.toLowerCase() === "y" || e.shiftKey) redo()
+            else undo()
+        }
+        window.addEventListener("keydown", handleKeyDown)
+        return () => window.removeEventListener("keydown", handleKeyDown)
+    }, [undo, redo])
+
+    function resetHistory() {
+        historyRef.current = { past: [], future: [] }
+        lastChangeRef.current = null
+        syncHistorySize()
+    }
 
     const activePage = pages.find((p) => p.id === activePageId) ?? null
     const pageElements = elements.filter((el) => el.pageId === activePageId)
@@ -124,6 +242,8 @@ export function PdfEditorTool() {
             setFile(next)
             setPages(nextPages)
             setElements([])
+            resetHistory()
+            setNotice(null)
             setActivePageId(nextPages[0]?.id ?? null)
             setSelectedElementId(null)
             setTool("edit-text")
@@ -138,6 +258,8 @@ export function PdfEditorTool() {
         setFile(null)
         setPages([])
         setElements([])
+        resetHistory()
+        setNotice(null)
         setActivePageId(null)
         setSelectedElementId(null)
         setPendingImage(null)
@@ -166,15 +288,32 @@ export function PdfEditorTool() {
     }
 
     function updateElement(id: string, patch: Partial<EditorElement>) {
-        setElements((prev) => prev.map((el) => (el.id === id ? ({ ...el, ...patch } as EditorElement) : el)))
+        recordHistory(`update:${id}`)
+        setElements((prev) =>
+            prev.map((el) => {
+                if (el.id !== id) return el
+                const next = { ...el, ...patch } as EditorElement
+                const affectsLayout =
+                    "content" in patch || "fontSize" in patch || "bold" in patch || "italic" in patch || "fontFamily" in patch
+                return next.type === "text" && affectsLayout ? fitTextBox(next) : next
+            })
+        )
     }
 
     function createElement(element: EditorElement) {
-        setElements((prev) => [...prev, element])
+        // Edit-text creates a cover + text pair back to back; keep them one undo step.
+        recordHistory(element.type === "text" && element.coverId ? `create:${element.coverId}` : `create:${element.id}`)
+        setElements((prev) => [...prev, element.type === "text" ? fitTextBox(element) : element])
     }
 
+    /** Removing replacement text also removes its cover, restoring the original text. */
     function deleteElement(id: string) {
-        setElements((prev) => prev.filter((el) => el.id !== id))
+        recordHistory()
+        setElements((prev) => {
+            const target = prev.find((el) => el.id === id)
+            const coverId = target?.type === "text" ? target.coverId : undefined
+            return prev.filter((el) => el.id !== id && el.id !== coverId)
+        })
         setSelectedElementId((current) => (current === id ? null : current))
     }
 
@@ -195,6 +334,7 @@ export function PdfEditorTool() {
             if (activePageId === pageId) setActivePageId(next[0]?.id ?? null)
             return next
         })
+        recordHistory()
         setElements((prev) => prev.filter((el) => el.pageId !== pageId))
     }
 
@@ -213,11 +353,18 @@ export function PdfEditorTool() {
         if (!file) return
         setIsExporting(true)
         setError(null)
+        setNotice(null)
 
         try {
             const buffer = await file.arrayBuffer()
-            const bytes = await exportEditedPdf(buffer, pages, elements)
+            const report = { replacedCharacters: 0 }
+            const bytes = await exportEditedPdf(buffer, pages, elements, report)
             downloadBlob(pdfBytesToBlob(bytes), replaceExtension(file.name, "edited.pdf"))
+            if (report.replacedCharacters > 0) {
+                setNotice(
+                    `${report.replacedCharacters} character(s) aren't supported yet (e.g. emoji, or scripts other than English and Hindi) and were replaced with "?".`
+                )
+            }
         } catch (err) {
             setError(friendlyPdfError(err, "Could not export this PDF.", { keepUnknown: true }))
         } finally {
@@ -244,6 +391,7 @@ export function PdfEditorTool() {
 
     return (
         <div className="rounded-3xl border border-border/60 bg-card p-3 sm:p-4">
+            <style>{DEVANAGARI_FONT_FACE_CSS}</style>
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 pb-3">
                 <div className="flex flex-wrap items-center gap-1">
                     {TOOLS.map((t) => (
@@ -274,6 +422,28 @@ export function PdfEditorTool() {
                 </div>
 
                 <div className="flex items-center gap-2">
+                    <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon-sm"
+                        className="rounded-full"
+                        onClick={undo}
+                        disabled={historySize.past === 0}
+                        title="Undo (Ctrl/Cmd+Z)"
+                    >
+                        <Undo2 />
+                    </Button>
+                    <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon-sm"
+                        className="rounded-full"
+                        onClick={redo}
+                        disabled={historySize.future === 0}
+                        title="Redo (Ctrl/Cmd+Shift+Z)"
+                    >
+                        <Redo2 />
+                    </Button>
                     <Button type="button" variant="ghost" size="sm" className="rounded-full" onClick={handleClear}>
                         Start over
                     </Button>
@@ -328,11 +498,70 @@ export function PdfEditorTool() {
                                 variant={selectedElement.bold ? "secondary" : "outline"}
                                 size="icon-sm"
                                 className="rounded-full"
+                                title="Bold"
                                 onClick={() => updateElement(selectedElement.id, { bold: !selectedElement.bold })}
                             >
                                 <Bold />
                             </Button>
+                            <Button
+                                type="button"
+                                variant={selectedElement.italic ? "secondary" : "outline"}
+                                size="icon-sm"
+                                className="rounded-full"
+                                title="Italic"
+                                onClick={() => updateElement(selectedElement.id, { italic: !selectedElement.italic })}
+                            >
+                                <Italic />
+                            </Button>
+                            <Button
+                                type="button"
+                                variant={selectedElement.underline ? "secondary" : "outline"}
+                                size="icon-sm"
+                                className="rounded-full"
+                                title="Underline"
+                                onClick={() => updateElement(selectedElement.id, { underline: !selectedElement.underline })}
+                            >
+                                <Underline />
+                            </Button>
+                            <select
+                                value={selectedElement.fontFamily ?? "sans"}
+                                onChange={(e) =>
+                                    updateElement(selectedElement.id, { fontFamily: e.target.value as FontFamily })
+                                }
+                                className="h-7 rounded-full border border-border/60 bg-background px-2 text-xs"
+                                title="Font"
+                            >
+                                {FONT_FAMILIES.map((f) => (
+                                    <option key={f.value} value={f.value}>
+                                        {f.label}
+                                    </option>
+                                ))}
+                            </select>
+                            {selectedElement.coverId && (
+                                <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="sm"
+                                    className="rounded-full"
+                                    onClick={() => deleteElement(selectedElement.id)}
+                                    title="Undo this edit and show the original text again"
+                                >
+                                    Restore original
+                                </Button>
+                            )}
                         </>
+                    )}
+
+                    {(selectedElement.type === "whiteout" || selectedElement.type === "highlight") && (
+                        <label className="flex items-center gap-2 text-xs text-muted-foreground">
+                            {selectedElement.type === "whiteout" ? "Cover colour" : "Highlight colour"}
+                            <input
+                                type="color"
+                                value={selectedElement.color || "#ffffff"}
+                                onChange={(e) => updateElement(selectedElement.id, { color: e.target.value })}
+                                className="h-7 w-9 cursor-pointer rounded border border-border/60 bg-transparent"
+                            />
+                        </label>
                     )}
 
                     {(selectedElement.type === "rect" || selectedElement.type === "ellipse") && (
@@ -408,14 +637,18 @@ export function PdfEditorTool() {
             </div>
 
             {(error || engineError) && <p className="mt-2 text-sm text-destructive">{error || engineError}</p>}
+            {notice && <p className="mt-2 text-sm text-amber-600 dark:text-amber-400">{notice}</p>}
 
             <p className="mt-2 text-xs text-muted-foreground">
                 {tool === "select" &&
-                    "Click an element to select, drag to move, corner handles to resize."}
+                    "Click an element to select, drag to move, corner handles to resize. Ctrl/Cmd+Z to undo."}
                 {tool === "edit-text" &&
-                    "Click any highlighted text to cover it and replace it with an editable copy."}
-                {tool !== "select" && tool !== "edit-text" &&
-                    `Click${["rect", "ellipse", "line", "whiteout"].includes(tool) ? " and drag" : ""} on the page to place a ${tool === "whiteout" ? "whiteout box" : tool}.`}
+                    "Click any highlighted text to edit it in place — its font, weight, colour and background are kept. Clear the box to delete the text; \"Restore original\" brings it back."}
+                {tool === "draw" && "Draw freehand — handy for signing. Switch to Select to move it."}
+                {tool === "highlight" && "Click and drag over text to highlight it."}
+                {tool === "whiteout" && "Click and drag to cover content — the cover matches the page colour behind it."}
+                {!["select", "edit-text", "draw", "highlight", "whiteout"].includes(tool) &&
+                    `Click${["rect", "ellipse", "line"].includes(tool) ? " and drag" : ""} on the page to place a ${tool}.`}
             </p>
         </div>
     )

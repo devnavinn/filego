@@ -22,6 +22,16 @@ export type PdfJsTextItem = {
     height: number
     /** True when this run is the last one on its line. */
     hasEOL?: boolean
+    /** Key into the text content's `styles` map and the page's `commonObjs` font cache. */
+    fontName?: string
+}
+
+export type PdfJsTextStyle = {
+    /** Generic CSS family pdf.js guessed: "sans-serif" | "serif" | "monospace". */
+    fontFamily?: string
+    ascent?: number
+    descent?: number
+    vertical?: boolean
 }
 
 export type PdfJsPage = {
@@ -36,7 +46,9 @@ export type PdfJsPage = {
     }) => {
         promise: Promise<void>
     }
-    getTextContent: () => Promise<{ items: PdfJsTextItem[] }>
+    getTextContent: () => Promise<{ items: PdfJsTextItem[]; styles?: Record<string, PdfJsTextStyle> }>
+    /** Shared object cache; holds loaded fonts (name/bold/italic) once the page has rendered. */
+    commonObjs?: { has: (id: string) => boolean; get: (id: string) => unknown }
 }
 
 type PdfJsDocument = {
