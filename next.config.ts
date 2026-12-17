@@ -22,6 +22,29 @@ const nextConfig: NextConfig = {
         destination: "/bulk-image-compressor",
         permanent: true,
       },
+      // Standalone tool pages duplicated the /tools/<category>/<tool> pages.
+      // Keep one URL per tool so search engines don't see near-duplicates.
+      ...[
+        ["/merge-pdf", "pdf-merge"],
+        ["/split-pdf", "pdf-split"],
+        ["/rotate-pdf", "rotate-pdf"],
+        ["/edit-pdf", "edit-pdf"],
+        ["/add-watermark", "pdf-watermark"],
+        ["/pdf-to-jpg", "pdf-to-jpg"],
+        ["/jpg-to-pdf", "jpg-to-pdf"],
+        ["/pdf-to-word", "pdf-to-word"],
+        ["/word-to-pdf", "word-to-pdf"],
+      ].map(([source, tool]) => ({
+        source,
+        destination: `/tools/pdf-tools/${tool}`,
+        permanent: true,
+      })),
+      // Placeholder page until a real scanner exists; JPG to PDF covers photos of documents.
+      {
+        source: "/scan-to-pdf",
+        destination: "/tools/pdf-tools/jpg-to-pdf",
+        permanent: false,
+      },
     ];
   },
 

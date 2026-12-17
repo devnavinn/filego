@@ -44,6 +44,13 @@ const createTool = (name: string, shortDescription: string): ToolItem => ({
     seoDescription: `${name} tool for fast, secure, browser-based processing. Upload files, process instantly, and download results in seconds.`,
 })
 
+/**
+ * Tool pages kept out of search results and the sitemap:
+ * - image-compressor is a hub linking to /image-squoosh and /bulk-image-compressor (the indexed pages).
+ * - background-remover has no working implementation yet.
+ */
+export const NOINDEX_TOOL_SLUGS: ReadonlySet<string> = new Set(["image-compressor", "background-remover"])
+
 export const toolCategories: ToolCategory[] = [
     {
         id: "pdf",

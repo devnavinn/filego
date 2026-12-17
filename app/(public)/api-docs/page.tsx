@@ -1,4 +1,11 @@
+import type { Metadata } from "next";
 import { ComingSoon } from "@/components/coming-soon";
+
+// Placeholder until the docs exist; keep it out of search results.
+export const metadata: Metadata = {
+  title: "API Docs | Filego",
+  robots: { index: false, follow: true },
+};
 
 export default function ApiDocsPage() {
   return (

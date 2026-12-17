@@ -38,7 +38,7 @@ export function ZipCreatorTool() {
                 zip.file(entry.file.name, entry.file)
             }
 
-            const blob = await zip.generateAsync({ type: "blob" })
+            const blob = await zip.generateAsync({ type: "blob", compression: "DEFLATE", compressionOptions: { level: 6 } })
             downloadBlob(blob, zipName.endsWith(".zip") ? zipName : `${zipName}.zip`)
         } finally {
             setIsCreating(false)

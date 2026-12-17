@@ -2,7 +2,7 @@
 import type { MetadataRoute } from "next"
 
 import { prisma } from "@/lib/prisma"
-import { toolCategories } from "@/lib/tools-data"
+import { NOINDEX_TOOL_SLUGS, toolCategories } from "@/lib/tools-data"
 import { FORM_TEMPLATES } from "@/lib/pdf-form-templates"
 
 export const dynamic = "force-dynamic"
@@ -23,22 +23,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         "/pricing",
         "/contact",
         "/help",
-        "/api-docs",
         "/security",
         "/privacy",
         "/terms",
         "/cookies",
-        "/merge-pdf",
-        "/split-pdf",
-        "/edit-pdf",
-        "/add-watermark",
-        "/rotate-pdf",
-        "/scan-to-pdf",
         "/pdf-forms",
-        "/pdf-to-jpg",
-        "/jpg-to-pdf",
-        "/pdf-to-word",
-        "/word-to-pdf",
         "/bulk-image-compressor",
         "/image-squoosh",
         "/tools",
@@ -73,12 +62,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }))
 
     const singleToolEntries: MetadataRoute.Sitemap = toolCategories.flatMap((category) =>
-        category.tools.map((tool) => ({
-            url: toAbsoluteUrl(`/tools/${category.slug}/${tool.slug}`),
-            lastModified: now,
-            changeFrequency: "weekly",
-            priority: 0.75,
-        }))
+        category.tools
+            .filter((tool) => !NOINDEX_TOOL_SLUGS.has(tool.slug))
+            .map((tool) => ({
+                url: toAbsoluteUrl(`/tools/${category.slug}/${tool.slug}`),
+                lastModified: now,
+                changeFrequency: "weekly",
+                priority: 0.75,
+            }))
     )
 
     const pdfFormEntries: MetadataRoute.Sitemap = [

@@ -6,8 +6,10 @@ import { BadgeCheck, ChevronRight, Lock, Sparkles, Zap } from "lucide-react"
 import { JsonLd } from "@/components/seo/json-ld"
 import { AdSlot } from "@/components/ads/ad-slot"
 import { ToolCard } from "@/components/tool-card"
+import { ToolGuide } from "@/components/tools/tool-guide"
 import { ToolRenderer } from "@/components/tools/tool-renderer"
-import { categoryIconMap, getToolBySlugs, toolCategories } from "@/lib/tools-data"
+import { getToolContent } from "@/lib/tool-content"
+import { categoryIconMap, getToolBySlugs, NOINDEX_TOOL_SLUGS, toolCategories } from "@/lib/tools-data"
 import { cn } from "@/lib/utils"
 
 type Props = {
@@ -49,6 +51,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         alternates: {
             canonical,
         },
+        ...(NOINDEX_TOOL_SLUGS.has(data.tool.slug) && {
+            robots: { index: false, follow: true },
+        }),
         openGraph: {
             title,
             description,
@@ -80,6 +85,7 @@ export default async function SingleToolPage({ params }: Props) {
     if (!data) notFound()
 
     const { category: toolCategory, tool: toolItem } = data
+    const content = getToolContent(toolItem.slug)
     const relatedTools = toolCategory.tools.filter((item) => item.slug !== toolItem.slug).slice(0, 6)
 
     const CategoryIcon = categoryIconMap[toolCategory.slug] ?? Sparkles
@@ -164,7 +170,10 @@ export default async function SingleToolPage({ params }: Props) {
                 </section>
             </div>
 
-            <AdSlot placement="tool" className="px-4 pb-10 md:px-6" />
+            {content && <ToolGuide toolName={toolItem.name} content={content} />}
+
+            {/* Ads only run next to a written guide, never on a page that is just the tool. */}
+            {content && <AdSlot placement="tool" className="px-4 pb-10 md:px-6" />}
 
             {relatedTools.length > 0 && (
                 <section className="border-t border-border/60 bg-muted/20">

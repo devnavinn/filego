@@ -43,7 +43,9 @@ export function JsonToCsvTool() {
             }
 
             const flatRows = rows.map((row) => flatten(row as Record<string, unknown>))
-            return { output: Papa.unparse(flatRows), error: null }
+            // Papa.unparse takes its columns from the first row only; collect every key so later rows keep theirs.
+            const columns = [...new Set(flatRows.flatMap((row) => Object.keys(row)))]
+            return { output: Papa.unparse(flatRows, { columns }), error: null }
         } catch (err) {
             return { output: "", error: err instanceof Error ? err.message : "Invalid JSON" }
         }
