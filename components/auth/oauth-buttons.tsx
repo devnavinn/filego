@@ -5,6 +5,7 @@ import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { FieldSeparator } from "@/components/ui/field";
+import { useIsNativeApp } from "@/lib/native-app";
 
 function GoogleIcon() {
     return (
@@ -41,6 +42,8 @@ export function OAuthButtons({ callbackUrl }: { callbackUrl?: string }) {
     const [loadingProvider, setLoadingProvider] = useState<
         "google" | "github" | null
     >(null);
+    // Google refuses OAuth inside embedded WebViews (disallowed_useragent).
+    const inApp = useIsNativeApp();
 
     async function handleSignIn(provider: "google" | "github") {
         setLoadingProvider(provider);
@@ -53,7 +56,8 @@ export function OAuthButtons({ callbackUrl }: { callbackUrl?: string }) {
 
     return (
         <div className="space-y-4">
-            <div className="grid grid-cols-2 gap-3">
+            <div className={inApp ? "grid grid-cols-1 gap-3" : "grid grid-cols-2 gap-3"}>
+                {!inApp && (
                 <Button
                     type="button"
                     variant="outline"
@@ -64,6 +68,7 @@ export function OAuthButtons({ callbackUrl }: { callbackUrl?: string }) {
                     <GoogleIcon />
                     {loadingProvider === "google" ? "Redirecting..." : "Google"}
                 </Button>
+                )}
                 <Button
                     type="button"
                     variant="outline"

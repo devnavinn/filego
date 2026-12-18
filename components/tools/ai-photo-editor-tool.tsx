@@ -10,6 +10,7 @@ import { ImageDropzone } from "@/components/tools/image-dropzone"
 import { CreditPacks, type CreditPackPricing } from "@/components/pricing/credit-packs"
 import { ToolSegmentedControl } from "@/components/tools/tool-segmented-control"
 import { usePlan } from "@/hooks/use-plan"
+import { useIsNativeApp } from "@/lib/native-app"
 import { fileToBase64 } from "@/lib/file-to-base64"
 import { downloadBlob } from "@/lib/pdf-tool-utils"
 import {
@@ -98,6 +99,8 @@ export function AiPhotoEditorTool() {
     const { tier } = usePlan()
     const isPro = tier === "pro"
     const signedIn = tier === "free" || tier === "pro"
+    // The store app shows balances but never sells credits or links to prices.
+    const inApp = useIsNativeApp()
 
     const [balance, setBalance] = useState<PhotoCreditBalance | null>(null)
     const [packPricing, setPackPricing] = useState<CreditPackPricing | null>(null)
@@ -341,7 +344,7 @@ export function AiPhotoEditorTool() {
                     </p>
                 )}
                 <div className="mt-3">
-                    <CreditLine balance={balance} isPro={isPro} signedIn={signedIn} />
+                    <CreditLine balance={balance} isPro={isPro} signedIn={signedIn} inApp={inApp} />
                 </div>
                 <div className="mt-6 flex flex-wrap gap-2">
                     {["Remove a person or object", "Change the background", "Professional headshot", "Product photo", "Enhance a photo"].map((label) => (
@@ -555,7 +558,7 @@ export function AiPhotoEditorTool() {
                                 Apply
                             </Button>
                         </div>
-                        <CreditLine balance={balance} isPro={isPro} signedIn={signedIn} />
+                        <CreditLine balance={balance} isPro={isPro} signedIn={signedIn} inApp={inApp} />
                     </form>
 
                     {status.kind === "auth-required" && (
@@ -569,7 +572,7 @@ export function AiPhotoEditorTool() {
                     {status.kind === "no-credits" && (
                         <div className="space-y-3 rounded-2xl border border-amber-500/40 bg-amber-500/5 p-3">
                             <p className="text-sm text-amber-700 dark:text-amber-400">{status.message}</p>
-                            {packPricing && (
+                            {packPricing && !inApp && (
                                 <CreditPacks
                                     pricing={packPricing}
                                     signedIn={signedIn}
@@ -581,7 +584,7 @@ export function AiPhotoEditorTool() {
                                     }}
                                 />
                             )}
-                            {!isPro && (
+                            {!isPro && !inApp && (
                                 <p className="flex items-center gap-1 text-xs text-muted-foreground">
                                     <Crown className="h-3 w-3" />
                                     Or get{" "}
@@ -628,18 +631,25 @@ function Header() {
 }
 
 /** "12 edits left" with what they're made of, or how to get some. */
-function CreditLine({ balance, isPro, signedIn }: { balance: PhotoCreditBalance | null; isPro: boolean; signedIn: boolean }) {
+function CreditLine({ balance, isPro, signedIn, inApp }: { balance: PhotoCreditBalance | null; isPro: boolean; signedIn: boolean; inApp: boolean }) {
     if (!signedIn) {
         return (
             <p className="text-xs text-muted-foreground">
                 <Link href={`/login?callbackUrl=${TOOL_PATH}`} className="underline">
                     Sign in
                 </Link>{" "}
-                to edit. Edits use{" "}
-                <Link href="/pricing#photo-credits" className="underline">
-                    photo credits
-                </Link>
-                ; Pro includes {PRO_PHOTO_BONUS} every 30 days.
+                to edit.{" "}
+                {inApp ? (
+                    "Edits use photo credits from your FileGo account."
+                ) : (
+                    <>
+                        Edits use{" "}
+                        <Link href="/pricing#photo-credits" className="underline">
+                            photo credits
+                        </Link>
+                        ; Pro includes {PRO_PHOTO_BONUS} every 30 days.
+                    </>
+                )}
             </p>
         )
     }
@@ -657,9 +667,11 @@ function CreditLine({ balance, isPro, signedIn }: { balance: PhotoCreditBalance 
                 {balance.total} {balance.total === 1 ? "credit" : "credits"} left
             </span>
             <span>({parts.join(" + ")})</span>
-            <Link href="/pricing#photo-credits" className="ms-1 underline">
-                {balance.total > 0 ? "Buy more" : "Buy credits"}
-            </Link>
+            {!inApp && (
+                <Link href="/pricing#photo-credits" className="ms-1 underline">
+                    {balance.total > 0 ? "Buy more" : "Buy credits"}
+                </Link>
+            )}
         </p>
     )
 }

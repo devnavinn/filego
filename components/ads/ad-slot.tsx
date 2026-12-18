@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import Script from "next/script";
 
 import { usePlan } from "@/hooks/use-plan";
+import { useIsNativeApp } from "@/lib/native-app";
 import { cn } from "@/lib/utils";
 
 declare global {
@@ -36,8 +37,10 @@ export function AdSlot({ placement, className }: AdSlotProps) {
     const { tier, loading } = usePlan();
     const pathname = usePathname();
     const slotId = SLOT_IDS[placement];
+    const inApp = useIsNativeApp();
 
-    if (!slotId || tier === "pro") return null;
+    // AdSense isn't allowed inside an app WebView without the Mobile Ads SDK.
+    if (!slotId || tier === "pro" || inApp) return null;
 
     return (
         <div className={cn("mx-auto w-full max-w-5xl", className)}>

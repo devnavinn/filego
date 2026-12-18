@@ -11,6 +11,7 @@ import { GenericFileDropzone } from "@/components/tools/generic-file-dropzone"
 import { extractTextFromFile } from "@/lib/ai-file-text-extract"
 import { ATS_LIMITS, type AtsReport, type CheckStatus, type FixPriority, type KeywordResult } from "@/lib/ats"
 import { usePdfJs } from "@/lib/use-pdfjs"
+import { useIsNativeApp } from "@/lib/native-app"
 import { cn } from "@/lib/utils"
 
 type Status =
@@ -122,6 +123,7 @@ function toMarkdown(report: AtsReport): string {
 
 export function AtsResumeCheckerTool() {
     const { pdfjsLib } = usePdfJs()
+    const inApp = useIsNativeApp()
     const [file, setFile] = useState<File | null>(null)
     const [resumeText, setResumeText] = useState<string | null>(null)
     const [jobText, setJobText] = useState("")
@@ -492,12 +494,14 @@ export function AtsResumeCheckerTool() {
                                         {report.locked.tailoredSummary && <li>+ A profile summary written for this job</li>}
                                     </ul>
                                 </div>
-                                <Button asChild className="rounded-full">
-                                    <Link href={UPGRADE_PATH}>
-                                        <Crown className="h-4 w-4" />
-                                        Upgrade to Pro
-                                    </Link>
-                                </Button>
+                                {!inApp && (
+                                    <Button asChild className="rounded-full">
+                                        <Link href={UPGRADE_PATH}>
+                                            <Crown className="h-4 w-4" />
+                                            Upgrade to Pro
+                                        </Link>
+                                    </Button>
+                                )}
                             </div>
                         </div>
                     )}

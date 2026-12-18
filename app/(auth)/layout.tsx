@@ -1,5 +1,6 @@
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
+import { HideInNativeApp } from "@/components/native/hide-in-native-app";
 export default function AuthPageLayout({
   children,
 }: Readonly<{
@@ -7,9 +8,13 @@ export default function AuthPageLayout({
 }>) {
   return (
     <>
-      <Navbar />
+      <HideInNativeApp>
+        <Navbar />
+      </HideInNativeApp>
       {children}
-      <Footer />
+      <HideInNativeApp>
+        <Footer />
+      </HideInNativeApp>
     </>
   );
 }

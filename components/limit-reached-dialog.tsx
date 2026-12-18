@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { subscribeToLimitHits, type LimitHit } from "@/hooks/use-file-limits";
 import { PLAN_LIMITS, formatLimitBytes } from "@/lib/plans";
+import { useIsNativeApp } from "@/lib/native-app";
 
 function describe(hit: LimitHit) {
     const lines: string[] = [];
@@ -34,6 +35,8 @@ export function LimitReachedDialog() {
     useEffect(() => subscribeToLimitHits(setHit), []);
 
     const isGuest = hit?.tier === "guest";
+    // No prices or purchase links inside the store app.
+    const inApp = useIsNativeApp();
 
     return (
         <Dialog open={hit !== null} onOpenChange={(open) => !open && setHit(null)}>
@@ -44,11 +47,15 @@ export function LimitReachedDialog() {
                             <Crown className="size-5" />
                         </div>
                         <DialogTitle>
-                            {isGuest ? "Get higher limits with a free account" : "Go bigger with Filego Pro"}
+                            {isGuest ? "Get higher limits with a free account" : inApp ? "File limit reached" : "Go bigger with Filego Pro"}
                         </DialogTitle>
                         <DialogDescription className="mt-2">
                             {describe(hit)}{" "}
-                            {isGuest
+                            {inApp
+                                ? isGuest
+                                    ? `A free account raises this to ${formatLimitBytes(PLAN_LIMITS.free.maxFileBytes)} files and ${PLAN_LIMITS.free.maxBatchFiles} per batch.`
+                                    : null
+                                : isGuest
                                 ? `A free account raises this to ${formatLimitBytes(PLAN_LIMITS.free.maxFileBytes)} files and ${PLAN_LIMITS.free.maxBatchFiles} per batch. Pro goes up to ${formatLimitBytes(PLAN_LIMITS.pro.maxFileBytes)} with unlimited batches.`
                                 : `Pro handles files up to ${formatLimitBytes(PLAN_LIMITS.pro.maxFileBytes)} with unlimited batches and no ads, for a one-time payment.`}
                         </DialogDescription>
@@ -56,9 +63,15 @@ export function LimitReachedDialog() {
                         <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
                             {isGuest ? (
                                 <>
-                                    <Button asChild variant="outline" className="rounded-xl" onClick={() => setHit(null)}>
-                                        <Link href="/pricing">See Pro plans</Link>
-                                    </Button>
+                                    {inApp ? (
+                                        <Button variant="outline" className="rounded-xl" onClick={() => setHit(null)}>
+                                            Not now
+                                        </Button>
+                                    ) : (
+                                        <Button asChild variant="outline" className="rounded-xl" onClick={() => setHit(null)}>
+                                            <Link href="/pricing">See Pro plans</Link>
+                                        </Button>
+                                    )}
                                     <Button asChild className="rounded-xl" onClick={() => setHit(null)}>
                                         <Link href="/register">Create free account</Link>
                                     </Button>
@@ -66,11 +79,13 @@ export function LimitReachedDialog() {
                             ) : (
                                 <>
                                     <Button variant="outline" className="rounded-xl" onClick={() => setHit(null)}>
-                                        Not now
+                                        {inApp ? "OK" : "Not now"}
                                     </Button>
-                                    <Button asChild className="rounded-xl" onClick={() => setHit(null)}>
-                                        <Link href="/pricing">See Pro plans</Link>
-                                    </Button>
+                                    {!inApp && (
+                                        <Button asChild className="rounded-xl" onClick={() => setHit(null)}>
+                                            <Link href="/pricing">See Pro plans</Link>
+                                        </Button>
+                                    )}
                                 </>
                             )}
                         </div>

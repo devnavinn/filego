@@ -1,0 +1,544 @@
+[
+  {
+    "id": "pdf",
+    "slug": "pdf-tools",
+    "title": "PDF Tools",
+    "description": "Conversion, editing, protection, and page-level utilities.",
+    "tools": [
+      {
+        "name": "Edit PDF",
+        "slug": "edit-pdf",
+        "shortDescription": "Add text, images, shapes, and drawings, then manage pages and export."
+      },
+      {
+        "name": "PDF Merge",
+        "slug": "pdf-merge",
+        "shortDescription": "Combine multiple PDF files into one document."
+      },
+      {
+        "name": "PDF Split",
+        "slug": "pdf-split",
+        "shortDescription": "Split one PDF into separate pages or custom ranges."
+      },
+      {
+        "name": "PDF Compress",
+        "slug": "pdf-compress",
+        "shortDescription": "Reduce PDF file size while keeping quality balanced."
+      },
+      {
+        "name": "PDF to Word",
+        "slug": "pdf-to-word",
+        "shortDescription": "Convert PDF files into editable Word documents."
+      },
+      {
+        "name": "Word to PDF",
+        "slug": "word-to-pdf",
+        "shortDescription": "Convert DOC or DOCX files into PDF format."
+      },
+      {
+        "name": "PDF to Excel",
+        "slug": "pdf-to-excel",
+        "shortDescription": "Extract PDF text into an Excel workbook."
+      },
+      {
+        "name": "Excel to PDF",
+        "slug": "excel-to-pdf",
+        "shortDescription": "Convert Excel sheets into a paginated PDF."
+      },
+      {
+        "name": "PDF to JPG",
+        "slug": "pdf-to-jpg",
+        "shortDescription": "Export PDF pages into JPG images."
+      },
+      {
+        "name": "JPG to PDF",
+        "slug": "jpg-to-pdf",
+        "shortDescription": "Convert JPG images into a PDF document."
+      },
+      {
+        "name": "PDF Watermark",
+        "slug": "pdf-watermark",
+        "shortDescription": "Add text or image watermarks to PDF files."
+      },
+      {
+        "name": "PDF Password Protect",
+        "slug": "pdf-password-protect",
+        "shortDescription": "Secure PDF files with password protection."
+      },
+      {
+        "name": "PDF Unlock",
+        "slug": "pdf-unlock",
+        "shortDescription": "Remove restrictions from accessible PDF files."
+      },
+      {
+        "name": "PDF Page Numbering",
+        "slug": "pdf-page-numbering",
+        "shortDescription": "Add page numbers to PDF documents."
+      },
+      {
+        "name": "Rotate PDF",
+        "slug": "rotate-pdf",
+        "shortDescription": "Rotate PDF pages to the correct orientation."
+      },
+      {
+        "name": "Delete PDF Pages",
+        "slug": "delete-pdf-pages",
+        "shortDescription": "Remove selected pages from PDF files."
+      },
+      {
+        "name": "Extract PDF Pages",
+        "slug": "extract-pdf-pages",
+        "shortDescription": "Extract selected pages into a new PDF file."
+      }
+    ]
+  },
+  {
+    "id": "image",
+    "slug": "image-tools",
+    "title": "Image Tools",
+    "description": "Compression, resize, crop, format conversion, and AI enhancement.",
+    "tools": [
+      {
+        "name": "Image Compressor",
+        "slug": "image-compressor",
+        "shortDescription": "Reduce image file size for web and sharing."
+      },
+      {
+        "name": "Image Resizer",
+        "slug": "image-resizer",
+        "shortDescription": "Resize images to exact dimensions quickly."
+      },
+      {
+        "name": "Image Cropper",
+        "slug": "image-cropper",
+        "shortDescription": "Crop images for banners, thumbnails, and product photos."
+      },
+      {
+        "name": "Background Remover",
+        "slug": "background-remover",
+        "shortDescription": "Remove image backgrounds for clean transparent results."
+      },
+      {
+        "name": "PNG to JPG",
+        "slug": "png-to-jpg",
+        "shortDescription": "Convert PNG images into JPG format."
+      },
+      {
+        "name": "JPG to PNG",
+        "slug": "jpg-to-png",
+        "shortDescription": "Convert JPG images into PNG format."
+      },
+      {
+        "name": "WEBP to JPG",
+        "slug": "webp-to-jpg",
+        "shortDescription": "Convert WEBP files into JPG format."
+      },
+      {
+        "name": "WEBP to PNG",
+        "slug": "webp-to-png",
+        "shortDescription": "Convert WEBP files into PNG format."
+      },
+      {
+        "name": "HEIC to JPG",
+        "slug": "heic-to-jpg",
+        "shortDescription": "Convert iPhone HEIC/HEIF photos into JPG images."
+      },
+      {
+        "name": "SVG to PNG",
+        "slug": "svg-to-png",
+        "shortDescription": "Convert SVG graphics into PNG images."
+      },
+      {
+        "name": "Image Watermark",
+        "slug": "image-watermark",
+        "shortDescription": "Add watermark text or logos to images."
+      },
+      {
+        "name": "Image Upscaler (AI)",
+        "slug": "image-upscaler-ai",
+        "shortDescription": "Enhance and upscale images with AI assistance."
+      },
+      {
+        "name": "Image Metadata Viewer",
+        "slug": "image-metadata-viewer",
+        "shortDescription": "Inspect EXIF and metadata information from images."
+      }
+    ]
+  },
+  {
+    "id": "office",
+    "slug": "document-office-tools",
+    "title": "Document & Office Tools",
+    "description": "Formatting, conversion, and structured text workflows.",
+    "tools": [
+      {
+        "name": "Excel to CSV",
+        "slug": "excel-to-csv",
+        "shortDescription": "Convert Excel sheets into CSV files."
+      },
+      {
+        "name": "CSV to Excel",
+        "slug": "csv-to-excel",
+        "shortDescription": "Convert CSV files into Excel format."
+      },
+      {
+        "name": "JSON Formatter",
+        "slug": "json-formatter",
+        "shortDescription": "Format and prettify raw JSON instantly."
+      },
+      {
+        "name": "JSON to CSV",
+        "slug": "json-to-csv",
+        "shortDescription": "Convert structured JSON into CSV format."
+      },
+      {
+        "name": "XML Formatter",
+        "slug": "xml-formatter",
+        "shortDescription": "Format and validate XML content."
+      },
+      {
+        "name": "XML to JSON",
+        "slug": "xml-to-json",
+        "shortDescription": "Convert XML data into JSON format."
+      },
+      {
+        "name": "Markdown to HTML",
+        "slug": "markdown-to-html",
+        "shortDescription": "Transform Markdown into HTML output."
+      },
+      {
+        "name": "HTML to Markdown",
+        "slug": "html-to-markdown",
+        "shortDescription": "Convert HTML into readable Markdown."
+      },
+      {
+        "name": "Text Compare Tool",
+        "slug": "text-compare-tool",
+        "shortDescription": "Compare two text blocks and highlight differences."
+      },
+      {
+        "name": "Word Counter",
+        "slug": "word-counter",
+        "shortDescription": "Count words, characters, sentences, and paragraphs instantly."
+      }
+    ]
+  },
+  {
+    "id": "video",
+    "slug": "video-tools",
+    "title": "Video Tools",
+    "description": "Quick editing, conversion, and social-ready exports.",
+    "tools": [
+      {
+        "name": "Video Compressor",
+        "slug": "video-compressor",
+        "shortDescription": "Reduce video file size for uploads and sharing."
+      },
+      {
+        "name": "Video to GIF",
+        "slug": "video-to-gif",
+        "shortDescription": "Convert short videos into animated GIFs."
+      },
+      {
+        "name": "Video Trimmer",
+        "slug": "video-trimmer",
+        "shortDescription": "Trim unwanted parts from video files."
+      },
+      {
+        "name": "Video Merger",
+        "slug": "video-merger",
+        "shortDescription": "Combine multiple video clips into one file."
+      },
+      {
+        "name": "Extract Audio from Video",
+        "slug": "extract-audio-from-video",
+        "shortDescription": "Extract audio tracks from uploaded videos."
+      },
+      {
+        "name": "Video to MP3",
+        "slug": "video-to-mp3",
+        "shortDescription": "Convert a video file straight into an MP3 audio track."
+      },
+      {
+        "name": "Video Converter (MP4, MOV, AVI)",
+        "slug": "video-converter-mp4-mov-avi",
+        "shortDescription": "Convert videos between popular file formats."
+      },
+      {
+        "name": "Thumbnail Generator",
+        "slug": "thumbnail-generator",
+        "shortDescription": "Capture thumbnails from video frames."
+      }
+    ]
+  },
+  {
+    "id": "audio",
+    "slug": "audio-tools",
+    "title": "Audio Tools",
+    "description": "Cut, merge, convert, compress, and record in-browser audio.",
+    "tools": [
+      {
+        "name": "MP3 Cutter",
+        "slug": "mp3-cutter",
+        "shortDescription": "Trim MP3 files to the exact section you need."
+      },
+      {
+        "name": "Audio Converter",
+        "slug": "audio-converter",
+        "shortDescription": "Convert audio files between popular formats."
+      },
+      {
+        "name": "Audio Merger",
+        "slug": "audio-merger",
+        "shortDescription": "Combine multiple audio files into one track."
+      },
+      {
+        "name": "Audio Compressor",
+        "slug": "audio-compressor",
+        "shortDescription": "Reduce audio file size for storage and delivery."
+      },
+      {
+        "name": "Voice Recorder",
+        "slug": "voice-recorder",
+        "shortDescription": "Record voice directly in the browser."
+      },
+      {
+        "name": "Volume Booster",
+        "slug": "volume-booster",
+        "shortDescription": "Increase audio loudness quickly."
+      }
+    ]
+  },
+  {
+    "id": "security",
+    "slug": "security-tools",
+    "title": "Security Tools",
+    "description": "Encoding, encryption, hashing, and password utilities.",
+    "tools": [
+      {
+        "name": "SHA256 Generator",
+        "slug": "sha256-generator",
+        "shortDescription": "Generate SHA256 hashes instantly."
+      },
+      {
+        "name": "MD5 Generator",
+        "slug": "md5-generator",
+        "shortDescription": "Create MD5 hashes for text or values."
+      },
+      {
+        "name": "Password Generator",
+        "slug": "password-generator",
+        "shortDescription": "Generate secure random passwords."
+      },
+      {
+        "name": "File Checksum Generator",
+        "slug": "file-checksum-generator",
+        "shortDescription": "Create checksums for file integrity verification."
+      },
+      {
+        "name": "AES Encrypt/Decrypt",
+        "slug": "aes-encrypt-decrypt",
+        "shortDescription": "Encrypt and decrypt data using AES workflows."
+      },
+      {
+        "name": "Base64 Encode/Decode",
+        "slug": "base64-encode-decode",
+        "shortDescription": "Encode or decode Base64 text instantly."
+      }
+    ]
+  },
+  {
+    "id": "archive",
+    "slug": "archive-tools",
+    "title": "Archive Tools",
+    "description": "Create and extract common file archive formats quickly.",
+    "tools": [
+      {
+        "name": "ZIP Extractor",
+        "slug": "zip-extractor",
+        "shortDescription": "Open and extract ZIP files quickly."
+      },
+      {
+        "name": "ZIP Creator",
+        "slug": "zip-creator",
+        "shortDescription": "Package files into a ZIP archive."
+      },
+      {
+        "name": "TAR Extractor",
+        "slug": "tar-extractor",
+        "shortDescription": "Extract files from TAR archives."
+      },
+      {
+        "name": "7Z Extractor",
+        "slug": "7z-extractor",
+        "shortDescription": "Open and unpack 7Z files online."
+      },
+      {
+        "name": "ZIP to TAR",
+        "slug": "zip-to-tar",
+        "shortDescription": "Convert ZIP archives into TAR archives."
+      },
+      {
+        "name": "TAR to ZIP",
+        "slug": "tar-to-zip",
+        "shortDescription": "Convert TAR archives into ZIP archives."
+      },
+      {
+        "name": "ZIP to 7Z",
+        "slug": "zip-to-7z",
+        "shortDescription": "Convert ZIP archives into smaller 7Z archives."
+      },
+      {
+        "name": "7Z to ZIP",
+        "slug": "7z-to-zip",
+        "shortDescription": "Convert 7Z archives into widely compatible ZIP archives."
+      },
+      {
+        "name": "TAR to 7Z",
+        "slug": "tar-to-7z",
+        "shortDescription": "Convert TAR archives into smaller 7Z archives."
+      },
+      {
+        "name": "7Z to TAR",
+        "slug": "7z-to-tar",
+        "shortDescription": "Convert 7Z archives into TAR archives."
+      }
+    ]
+  },
+  {
+    "id": "developer",
+    "slug": "developer-tools",
+    "title": "Developer Tools",
+    "description": "Practical utilities for APIs, debugging, and quick formatting.",
+    "tools": [
+      {
+        "name": "JWT Decoder",
+        "slug": "jwt-decoder",
+        "shortDescription": "Decode JWT tokens and inspect payload content."
+      },
+      {
+        "name": "URL Encoder/Decoder",
+        "slug": "url-encoder-decoder",
+        "shortDescription": "Encode or decode URLs safely."
+      },
+      {
+        "name": "Regex Tester",
+        "slug": "regex-tester",
+        "shortDescription": "Test regular expressions against sample text."
+      },
+      {
+        "name": "UUID Generator",
+        "slug": "uuid-generator",
+        "shortDescription": "Generate UUID values quickly."
+      },
+      {
+        "name": "Timestamp Converter",
+        "slug": "timestamp-converter",
+        "shortDescription": "Convert Unix timestamps into readable dates."
+      },
+      {
+        "name": "SQL Formatter",
+        "slug": "sql-formatter",
+        "shortDescription": "Beautify SQL queries for readability."
+      },
+      {
+        "name": "Code Beautifier",
+        "slug": "code-beautifier",
+        "shortDescription": "Format code snippets cleanly."
+      },
+      {
+        "name": "QR Code Generator",
+        "slug": "qr-code-generator",
+        "shortDescription": "Generate QR codes from text or URLs."
+      },
+      {
+        "name": "QR Code Scanner",
+        "slug": "qr-code-scanner",
+        "shortDescription": "Scan and decode QR code content."
+      },
+      {
+        "name": "Website to Markdown",
+        "slug": "website-to-markdown",
+        "shortDescription": "Fetch a web page and convert it into clean Markdown."
+      },
+      {
+        "name": "Lorem Ipsum Generator",
+        "slug": "lorem-ipsum-generator",
+        "shortDescription": "Generate placeholder text for mockups and layouts."
+      }
+    ]
+  },
+  {
+    "id": "ai",
+    "slug": "ai-tools",
+    "title": "AI-Powered Tools",
+    "description": "Photo editing, OCR, translation, subtitles, quizzes, resume checks, and file Q&A.",
+    "tools": [
+      {
+        "name": "AI Photo Editor",
+        "slug": "ai-photo-editor",
+        "shortDescription": "Edit photos with a prompt: remove objects, change backgrounds, and more."
+      },
+      {
+        "name": "OCR Image to Text",
+        "slug": "ocr-image-to-text",
+        "shortDescription": "Extract readable text from images."
+      },
+      {
+        "name": "PDF OCR",
+        "slug": "pdf-ocr",
+        "shortDescription": "Recognize text from scanned PDF documents."
+      },
+      {
+        "name": "Handwriting to Text",
+        "slug": "handwriting-to-text",
+        "shortDescription": "Convert handwriting into editable text."
+      },
+      {
+        "name": "Speech to Text",
+        "slug": "speech-to-text",
+        "shortDescription": "Transcribe spoken audio into text with AI."
+      },
+      {
+        "name": "Subtitle Generator",
+        "slug": "subtitle-generator",
+        "shortDescription": "Create SRT and VTT subtitles from any video or audio with AI."
+      },
+      {
+        "name": "Document Summarizer",
+        "slug": "document-summarizer",
+        "shortDescription": "Summarize long documents quickly."
+      },
+      {
+        "name": "PDF to Quiz & Flashcards",
+        "slug": "pdf-to-quiz-flashcards",
+        "shortDescription": "Turn notes and PDFs into a practice quiz and flashcards with AI."
+      },
+      {
+        "name": "Document Translator",
+        "slug": "document-translator",
+        "shortDescription": "Translate PDF, Word, and text files into 35+ languages with AI."
+      },
+      {
+        "name": "YouTube Summarizer",
+        "slug": "youtube-summarizer",
+        "shortDescription": "Summarize any YouTube video with key points and timestamped chapters."
+      },
+      {
+        "name": "Resume Parser",
+        "slug": "resume-parser",
+        "shortDescription": "Extract structured data from resumes."
+      },
+      {
+        "name": "ATS Resume Checker",
+        "slug": "ats-resume-checker",
+        "shortDescription": "Score your resume against a job description and get fixes."
+      },
+      {
+        "name": "AI File Chat",
+        "slug": "ai-file-chat",
+        "shortDescription": "Ask questions and get answers from PDFs and documents."
+      }
+    ]
+  }
+]
