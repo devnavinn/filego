@@ -136,7 +136,7 @@ export function SpeechToTextTool() {
                 Upload an audio recording and get an AI transcript — voice memos, lectures, interviews, and podcasts.
             </p>
 
-            <div className="mt-6 grid gap-4 lg:grid-cols-2">
+            <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-2">
                 <AudioDropzone
                     file={file}
                     previewUrl={previewUrl}
@@ -151,7 +151,7 @@ export function SpeechToTextTool() {
                         <p className="text-sm font-medium">Transcript</p>
                         {text !== null && (
                             <div className="flex items-center gap-1.5">
-                                <CopyButton value={text} label="Copy" variant="ghost" className="sm:w-auto" />
+                                <CopyButton value={text} label="Copy" variant="ghost" className="w-auto" />
                                 <DropdownMenu>
                                     <DropdownMenuTrigger asChild>
                                         <Button type="button" variant="ghost" size="sm" disabled={isExporting}>

@@ -57,6 +57,7 @@ export function ImageCropperTool() {
     const [output, setOutput] = useState<{ blob: Blob; url: string } | null>(null)
     const [error, setError] = useState<string | null>(null)
     const [isCropping, setIsCropping] = useState(false)
+    const columnRef = useRef<HTMLDivElement | null>(null)
     const dragRef = useRef<DragState | null>(null)
 
     async function handleFileSelect(file: File) {
@@ -64,7 +65,9 @@ export function ImageCropperTool() {
         setOutput(null)
         try {
             const loaded = await loadImageElement(file)
-            const scale = Math.min(1, MAX_DISPLAY_WIDTH / loaded.width)
+            // On phones the column is narrower than the maximum, so fit the preview to it.
+            const availableWidth = Math.min(MAX_DISPLAY_WIDTH, columnRef.current?.clientWidth || MAX_DISPLAY_WIDTH)
+            const scale = Math.min(1, availableWidth / loaded.width)
             const displayWidth = Math.round(loaded.width * scale)
             const displayHeight = Math.round(loaded.height * scale)
 
@@ -221,8 +224,8 @@ export function ImageCropperTool() {
                 Drag the crop box to select the area you need, then export the cropped image.
             </p>
 
-            <div className="mt-6 grid gap-4 lg:grid-cols-2">
-                <div className="space-y-4">
+            <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-2">
+                <div ref={columnRef} className="space-y-4">
                     <ImageDropzone onFileSelect={handleFileSelect} hint="PNG, JPG, or WEBP" />
 
                     {source && cropRect && (

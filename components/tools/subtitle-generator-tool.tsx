@@ -396,7 +396,7 @@ export function SubtitleGeneratorTool() {
                 into 35+ others. Your file is processed in the browser; only the audio is sent to the AI.
             </p>
 
-            <div className="mt-6 grid gap-4 lg:grid-cols-2">
+            <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-2">
                 <div className="space-y-4">
                     <VideoDropzone
                         ref={videoRef}
@@ -517,7 +517,7 @@ export function SubtitleGeneratorTool() {
                         </p>
                         {cues && cues.length > 0 && !isBusy && (
                             <div className="flex items-center gap-1.5">
-                                <CopyButton value={toSrt(cues)} label="Copy SRT" variant="ghost" className="sm:w-auto" />
+                                <CopyButton value={toSrt(cues)} label="Copy SRT" variant="ghost" className="w-auto" />
                                 <DropdownMenu>
                                     <DropdownMenuTrigger asChild>
                                         <Button type="button" size="sm" className="rounded-full">

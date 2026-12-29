@@ -297,7 +297,7 @@ export function DocumentTranslatorTool() {
                             <Languages className="h-4 w-4" />
                             {findTranslateLanguage(translatedTo)?.label ?? "Translation"}
                         </div>
-                        <CopyButton value={translation} label="Copy" variant="ghost" className="sm:w-auto" />
+                        <CopyButton value={translation} label="Copy" variant="ghost" className="w-auto" />
                     </div>
 
                     <Textarea

@@ -118,7 +118,7 @@ export function RegexTesterTool() {
                 {error && <p className="text-sm text-destructive">{error}</p>}
             </div>
 
-            <div className="mt-6 grid gap-4 lg:grid-cols-2">
+            <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-2">
                 <div className="space-y-3">
                     <p className="text-sm font-medium">Test string</p>
                     <Textarea
@@ -134,7 +134,7 @@ export function RegexTesterTool() {
                         <p className="text-sm font-medium">
                             {matches.length} match{matches.length === 1 ? "" : "es"}
                         </p>
-                        <CopyButton value={`/${pattern}/${flags}`} label="Copy regex" variant="ghost" className="sm:w-auto" />
+                        <CopyButton value={`/${pattern}/${flags}`} label="Copy regex" variant="ghost" className="w-auto" />
                     </div>
                     <div className="min-h-40 space-y-3 overflow-y-auto rounded-2xl border border-border/60 bg-muted/30 p-4 sm:min-h-56 sm:max-h-56">
                         <p className="overflow-x-auto break-all whitespace-pre-wrap text-xs leading-6">

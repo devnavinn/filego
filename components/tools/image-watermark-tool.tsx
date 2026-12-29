@@ -124,7 +124,7 @@ export function ImageWatermarkTool() {
                 Add a text watermark to your images with live preview before downloading.
             </p>
 
-            <div className="mt-6 grid gap-4 lg:grid-cols-2">
+            <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-2">
                 <div className="space-y-4">
                     <ImageDropzone
                         onFileSelect={handleFileSelect}

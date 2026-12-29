@@ -261,7 +261,7 @@ export function PdfToQuizTool() {
                 flashcards you can study here or export to Anki and Quizlet.
             </p>
 
-            <div className="mt-6 grid gap-4 lg:grid-cols-2">
+            <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-2">
                 {/* Source */}
                 <div className="space-y-3">
                     <ToolSegmentedControl

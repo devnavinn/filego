@@ -105,7 +105,7 @@ export function ImageMetadataViewerTool() {
                 Inspect EXIF, GPS, and other embedded metadata from an image — all in your browser.
             </p>
 
-            <div className="mt-6 grid gap-4 lg:grid-cols-2">
+            <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-2">
                 <div className="space-y-4">
                     <ImageDropzone
                         onFileSelect={handleFileSelect}
@@ -152,7 +152,7 @@ export function ImageMetadataViewerTool() {
                 <div className="space-y-3">
                     <div className="flex items-center justify-between">
                         <p className="text-sm font-medium">Metadata</p>
-                        {rawJson && <CopyButton value={rawJson} label="Copy JSON" variant="ghost" className="sm:w-auto" />}
+                        {rawJson && <CopyButton value={rawJson} label="Copy JSON" variant="ghost" className="w-auto" />}
                     </div>
 
                     <div className="min-h-56 max-h-96 overflow-y-auto rounded-2xl border border-border/60 bg-muted/30 p-4">

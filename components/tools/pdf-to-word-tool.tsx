@@ -439,7 +439,7 @@ export function PdfToWordTool() {
                                 <FileText className="h-5 w-5" />
                             </div>
                             <div className="min-w-0">
-                                <p className="text-sm font-medium">
+                                <p className="truncate text-sm font-medium" title={file?.name}>
                                     {file ? file.name : "No PDF selected"}
                                 </p>
                                 <p className="text-xs text-muted-foreground">
@@ -529,7 +529,7 @@ export function PdfToWordTool() {
                             </div>
 
                             {showAdvanced ? (
-                                <div className="grid gap-4 rounded-[1.25rem] border bg-muted/30 p-4 md:grid-cols-2">
+                                <div className="grid grid-cols-1 gap-4 rounded-[1.25rem] border bg-muted/30 p-4 md:grid-cols-2">
                                     <SettingGroup
                                         label="Extraction mode"
                                         value={mode}

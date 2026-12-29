@@ -112,7 +112,7 @@ export function AudioMergerTool() {
                 Combine multiple audio files into one track, in the order you choose.
             </p>
 
-            <div className="mt-6 grid gap-4 lg:grid-cols-2">
+            <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-2">
                 <div className="space-y-4">
                     <label className="flex cursor-pointer flex-col items-center gap-2 rounded-2xl border border-dashed border-border/60 bg-muted/30 p-6 text-center transition-colors hover:bg-muted/50 sm:p-8">
                         <Upload className="h-6 w-6 text-muted-foreground" />
@@ -146,7 +146,7 @@ export function AudioMergerTool() {
                                         </span>
                                         <Music className="h-4 w-4 shrink-0 text-muted-foreground" />
                                         <div className="min-w-0">
-                                            <p className="truncate text-xs font-medium">{entry.file.name}</p>
+                                            <p className="truncate text-xs font-medium" title={entry.file.name}>{entry.file.name}</p>
                                             <p className="text-[11px] text-muted-foreground">{formatBytes(entry.file.size)}</p>
                                         </div>
                                     </div>

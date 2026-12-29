@@ -224,7 +224,7 @@ export function AtsResumeCheckerTool() {
                 score, the keywords you&apos;re missing, and exactly what to fix before you apply.
             </p>
 
-            <div className="mt-6 grid gap-4 lg:grid-cols-2">
+            <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-2">
                 <div className="space-y-1.5">
                     <p className="text-xs font-medium text-muted-foreground">1. Your resume</p>
                     <GenericFileDropzone
@@ -359,7 +359,7 @@ export function AtsResumeCheckerTool() {
                         </div>
                     </div>
 
-                    <div className="grid gap-4 lg:grid-cols-2">
+                    <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
                         {/* Keywords */}
                         {report.hasJobDescription && (
                             <div className="space-y-3 rounded-2xl border border-border/60 bg-muted/30 p-4">
@@ -471,7 +471,7 @@ export function AtsResumeCheckerTool() {
 
                     {report.tailoredSummary && (
                         <div className="space-y-2 rounded-2xl border border-border/60 bg-muted/30 p-4">
-                            <SectionTitle aside={<CopyButton value={report.tailoredSummary} label="Copy" variant="ghost" className="sm:w-auto" />}>
+                            <SectionTitle aside={<CopyButton value={report.tailoredSummary} label="Copy" variant="ghost" className="w-auto" />}>
                                 Suggested summary
                             </SectionTitle>
                             <p className="text-sm leading-6">{report.tailoredSummary}</p>

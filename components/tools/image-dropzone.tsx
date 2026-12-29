@@ -83,7 +83,7 @@ export function ImageDropzone({
 
                 <div className="flex items-center justify-between gap-3 border-t border-border/60 px-4 py-2.5">
                     <div className="min-w-0">
-                        <p className="truncate text-xs font-medium">{file.name}</p>
+                        <p className="truncate text-xs font-medium" title={file.name}>{file.name}</p>
                         <p className="text-[11px] text-muted-foreground">{formatBytes(file.size)}</p>
                     </div>
                     <div className="flex shrink-0 items-center gap-1.5">

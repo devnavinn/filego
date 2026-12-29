@@ -91,7 +91,7 @@ export function WordCounterTool() {
             <div className="mt-6 flex items-center justify-between gap-2">
                 <p className="text-sm font-medium">Your text</p>
                 <div className="flex items-center gap-1.5">
-                    <CopyButton value={text} label="Copy" variant="ghost" className="sm:w-auto" />
+                    <CopyButton value={text} label="Copy" variant="ghost" className="w-auto" />
                     <Button type="button" variant="ghost" size="sm" onClick={() => setText("")} disabled={!text}>
                         <Trash2 className="h-3.5 w-3.5" />
                         Clear

@@ -153,7 +153,7 @@ export function DocumentSummarizerTool() {
                             <Sparkles className="h-4 w-4" />
                             Summary
                         </div>
-                        <CopyButton value={copyValue} label="Copy" variant="ghost" className="sm:w-auto" />
+                        <CopyButton value={copyValue} label="Copy" variant="ghost" className="w-auto" />
                     </div>
 
                     <p className="text-sm leading-6 text-foreground">{result.summary}</p>

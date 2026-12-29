@@ -75,7 +75,7 @@ export function PdfWatermarkTool() {
                 Stamp a text watermark across every page of your PDF.
             </p>
 
-            <div className="mt-6 grid gap-4 lg:grid-cols-2">
+            <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-2">
                 <div className="space-y-4">
                     <PdfDropzone onFileSelect={setFile} file={file} onClear={handleClear} />
 

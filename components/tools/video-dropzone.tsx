@@ -69,7 +69,7 @@ export const VideoDropzone = forwardRef<HTMLVideoElement, VideoDropzoneProps>(fu
                 )}
                 <div className="flex items-center justify-between gap-3 border-t border-border/60 px-4 py-2.5">
                     <div className="min-w-0">
-                        <p className="truncate text-xs font-medium">{file.name}</p>
+                        <p className="truncate text-xs font-medium" title={file.name}>{file.name}</p>
                         {!previewUrl && (
                             <p className="text-[11px] text-muted-foreground">
                                 Preview isn&apos;t available in your browser for this format, but you can still process it.

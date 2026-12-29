@@ -89,7 +89,7 @@ export function VideoTimelineTrimmer({
                                 src={src}
                                 alt=""
                                 draggable={false}
-                                className="h-full flex-1 object-cover"
+                                className="h-full min-w-0 flex-1 object-cover"
                             />
                         ))}
                     </div>

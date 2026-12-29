@@ -361,7 +361,7 @@ export function AiPhotoEditorTool() {
         <div className="rounded-3xl border border-border/60 bg-card p-4 sm:p-6">
             <Header />
 
-            <div className="mt-6 grid gap-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
+            <div className="mt-6 grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
                 {/* Canvas */}
                 <div className="space-y-3">
                     <div className="relative flex min-h-64 items-center justify-center overflow-hidden rounded-2xl border border-border/60 bg-muted/40 p-2">

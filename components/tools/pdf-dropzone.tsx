@@ -71,7 +71,7 @@ export function PdfDropzone({
                             <FileText className="h-5 w-5" />
                         </div>
                         <div className="min-w-0">
-                            <p className="truncate text-sm font-medium">{file.name}</p>
+                            <p className="truncate text-sm font-medium" title={file.name}>{file.name}</p>
                             <p className="text-xs text-muted-foreground">{formatBytes(file.size)}</p>
                         </div>
                     </div>

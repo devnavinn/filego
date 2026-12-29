@@ -82,7 +82,7 @@ export function UuidGeneratorTool() {
             <div className="mt-6 space-y-2">
                 <div className="flex items-center justify-between">
                     <p className="text-sm font-medium">{ids.length} generated</p>
-                    <CopyButton value={ids.join("\n")} label="Copy all" variant="secondary" />
+                    <CopyButton value={ids.join("\n")} label="Copy all" variant="secondary" className="w-auto" />
                 </div>
 
                 <div className="max-h-96 space-y-2 overflow-y-auto rounded-2xl border border-border/60 bg-muted/30 p-3">
@@ -95,7 +95,7 @@ export function UuidGeneratorTool() {
                             className="flex flex-col gap-2 rounded-xl border border-border/60 bg-background px-3 py-2 sm:flex-row sm:items-center sm:justify-between"
                         >
                             <code className="overflow-x-auto text-xs break-all">{id}</code>
-                            <CopyButton value={id} label="Copy" variant="ghost" className="sm:w-auto" />
+                            <CopyButton value={id} label="Copy" variant="ghost" className="w-auto" />
                         </div>
                     ))}
                 </div>

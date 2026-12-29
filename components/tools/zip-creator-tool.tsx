@@ -94,7 +94,7 @@ export function ZipCreatorTool() {
                                 <div className="flex min-w-0 items-center gap-2.5">
                                     <FileIcon className="h-4 w-4 shrink-0 text-muted-foreground" />
                                     <div className="min-w-0">
-                                        <p className="truncate text-xs font-medium">{entry.file.name}</p>
+                                        <p className="truncate text-xs font-medium" title={entry.file.name}>{entry.file.name}</p>
                                         <p className="text-[11px] text-muted-foreground">{formatBytes(entry.file.size)}</p>
                                     </div>
                                 </div>

@@ -115,7 +115,7 @@ export function VideoCompressorTool() {
                 Reduce video file size for uploads and sharing, right in your browser.
             </p>
 
-            <div className="mt-6 grid gap-4 lg:grid-cols-2">
+            <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-2">
                 <div className="space-y-4">
                     <VideoDropzone onFileSelect={handleFileSelect} file={file} previewUrl={previewUrl} meta={meta} onClear={handleClear} />
 
@@ -123,7 +123,7 @@ export function VideoCompressorTool() {
                         <div className="space-y-4 rounded-2xl border border-border/60 bg-muted/30 p-4">
                             <div className="space-y-1.5">
                                 <p className="text-xs font-medium text-muted-foreground">Quality</p>
-                                <div className="grid gap-2 sm:grid-cols-3">
+                                <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
                                     {QUALITY_PRESETS.map((preset) => (
                                         <button
                                             key={preset.value}

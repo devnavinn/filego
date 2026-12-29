@@ -18,7 +18,7 @@ export function ToolSegmentedControl<T extends string>({
     return (
         <div
             className={cn(
-                "inline-flex w-full items-center gap-1 rounded-full border border-border/60 bg-muted/40 p-1 sm:w-auto",
+                "inline-flex w-full flex-wrap items-center gap-1 rounded-2xl border border-border/60 bg-muted/40 p-1 sm:w-auto sm:rounded-full",
                 className
             )}
         >

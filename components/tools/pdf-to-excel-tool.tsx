@@ -138,7 +138,7 @@ export function PdfToExcelTool() {
                 Extract a PDF&rsquo;s text into an Excel workbook, one sheet per page, right in your browser.
             </p>
 
-            <div className="mt-6 grid gap-4 lg:grid-cols-2">
+            <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-2">
                 <div className="space-y-4">
                     <GenericFileDropzone
                         onFileSelect={handleFileSelect}

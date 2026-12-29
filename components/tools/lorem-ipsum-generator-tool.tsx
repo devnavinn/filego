@@ -176,7 +176,7 @@ export function LoremIpsumGeneratorTool() {
             <div className="mt-4 flex items-center justify-between">
                 <p className="text-sm font-medium">Output</p>
                 <div className="flex items-center gap-1.5">
-                    <CopyButton value={outputText} label="Copy" variant="ghost" className="sm:w-auto" />
+                    <CopyButton value={outputText} label="Copy" variant="ghost" className="w-auto" />
                     <Button type="button" variant="ghost" size="sm" onClick={handleDownload}>
                         Download
                     </Button>

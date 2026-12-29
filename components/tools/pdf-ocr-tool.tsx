@@ -238,7 +238,7 @@ export function PdfOcrTool() {
                             Extracted text ({pageCount} {pageCount === 1 ? "page" : "pages"})
                         </p>
                         <div className="flex items-center gap-1.5">
-                            <CopyButton value={text} label="Copy all" variant="ghost" className="sm:w-auto" />
+                            <CopyButton value={text} label="Copy all" variant="ghost" className="w-auto" />
                             <DropdownMenu>
                                 <DropdownMenuTrigger asChild>
                                     <Button type="button" variant="ghost" size="sm" disabled={isExporting}>

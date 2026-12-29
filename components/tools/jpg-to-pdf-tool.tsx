@@ -444,7 +444,7 @@ export function JpgToPdfTool() {
                         </div>
 
                         {showAdvanced ? (
-                            <div className="grid gap-4 rounded-[1.25rem] border bg-muted/30 p-4 md:grid-cols-3">
+                            <div className="grid grid-cols-1 gap-4 rounded-[1.25rem] border bg-muted/30 p-4 md:grid-cols-3">
                                 <SettingGroup
                                     label="Page size"
                                     value={pageSize}
@@ -496,7 +496,7 @@ export function JpgToPdfTool() {
                                     onDragEnd={() => setDragId(null)}
                                     onDragOver={(e) => e.preventDefault()}
                                     onDrop={() => handleSortDrop(item.id)}
-                                    className="grid gap-4 rounded-[1.5rem] border bg-card p-3 md:grid-cols-[120px_1fr_auto]"
+                                    className="grid grid-cols-1 gap-4 rounded-[1.5rem] border bg-card p-3 md:grid-cols-[120px_1fr_auto]"
                                 >
                                     <div className="overflow-hidden rounded-xl bg-muted">
                                         <img
@@ -510,7 +510,7 @@ export function JpgToPdfTool() {
                                         <div className="flex items-start gap-3">
                                             <GripVertical className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
                                             <div className="min-w-0">
-                                                <p className="truncate text-sm font-medium">{item.file.name}</p>
+                                                <p className="truncate text-sm font-medium" title={item.file.name}>{item.file.name}</p>
                                                 <p className="mt-1 text-xs text-muted-foreground">
                                                     {item.width} × {item.height} px
                                                 </p>

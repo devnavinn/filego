@@ -103,7 +103,7 @@ export function QuizPlayer({ questions: initial, rtl }: QuizPlayerProps) {
                                 <span className="me-1.5 text-muted-foreground tabular-nums">{qi + 1}.</span>
                                 {q.question}
                             </p>
-                            <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                            <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
                                 {q.options.map((option, oi) => {
                                     const isCorrect = oi === q.correctIndex
                                     const isChosen = oi === chosen

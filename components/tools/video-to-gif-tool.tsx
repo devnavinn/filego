@@ -106,7 +106,7 @@ export function VideoToGifTool() {
                 Convert a short clip into an animated GIF (up to {MAX_GIF_SECONDS}s).
             </p>
 
-            <div className="mt-6 grid gap-4 lg:grid-cols-2">
+            <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-2">
                 <div className="space-y-4">
                     <VideoDropzone onFileSelect={handleFileSelect} file={file} previewUrl={previewUrl} meta={meta} onClear={handleClear} />
 

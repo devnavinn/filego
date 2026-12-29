@@ -131,7 +131,7 @@ export function ImageOcrTool({ mode, title, description, signInCallbackUrl, down
             <h2 className="text-lg font-semibold tracking-tight sm:text-xl">{title}</h2>
             <p className="mt-1 text-xs text-muted-foreground sm:text-sm">{description}</p>
 
-            <div className="mt-6 grid gap-4 lg:grid-cols-2">
+            <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-2">
                 <ImageDropzone
                     file={file}
                     onFileSelect={handleFileSelect}
@@ -144,7 +144,7 @@ export function ImageOcrTool({ mode, title, description, signInCallbackUrl, down
                         <p className="text-sm font-medium">Extracted text</p>
                         {text !== null && (
                             <div className="flex items-center gap-1.5">
-                                <CopyButton value={text} label="Copy" variant="ghost" className="sm:w-auto" />
+                                <CopyButton value={text} label="Copy" variant="ghost" className="w-auto" />
                                 <DropdownMenu>
                                     <DropdownMenuTrigger asChild>
                                         <Button type="button" variant="ghost" size="sm" disabled={isExporting}>

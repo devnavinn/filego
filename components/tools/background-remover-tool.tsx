@@ -29,7 +29,7 @@ export function BackgroundRemoverTool() {
 
                 {file ? (
                     <div className="rounded-2xl border border-border/60 bg-muted/30 p-4 text-sm text-muted-foreground">
-                        Selected file: <span className="font-medium text-foreground">{file.name}</span>
+                        Selected file: <span className="font-medium break-all text-foreground">{file.name}</span>
                     </div>
                 ) : (
                     <div className="rounded-2xl border border-dashed border-border bg-muted/30 p-6 text-sm text-muted-foreground">

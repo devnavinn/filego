@@ -60,7 +60,7 @@ export function AudioDropzone({
                 {previewUrl && <audio src={previewUrl} controls className="w-full" />}
                 <div className="flex items-center justify-between gap-3">
                     <div className="min-w-0">
-                        <p className="truncate text-xs font-medium">{file.name}</p>
+                        <p className="truncate text-xs font-medium" title={file.name}>{file.name}</p>
                         {!previewUrl && (
                             <p className="text-[11px] text-muted-foreground">
                                 Preview isn&apos;t available in your browser for this format, but you can still process it.

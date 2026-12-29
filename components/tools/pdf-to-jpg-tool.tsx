@@ -463,7 +463,7 @@ export function PdfToJpgTool() {
                                 <FileText className="h-5 w-5" />
                             </div>
                             <div className="min-w-0">
-                                <p className="text-sm font-medium">
+                                <p className="truncate text-sm font-medium" title={file?.name}>
                                     {file ? file.name : "No PDF selected"}
                                 </p>
                                 <p className="text-xs text-muted-foreground">
@@ -556,7 +556,7 @@ export function PdfToJpgTool() {
                             </div>
 
                             {showAdvanced ? (
-                                <div className="grid gap-4 rounded-[1.25rem] border bg-muted/30 p-4 md:grid-cols-2">
+                                <div className="grid grid-cols-1 gap-4 rounded-[1.25rem] border bg-muted/30 p-4 md:grid-cols-2">
                                     <SettingGroup
                                         label="JPG quality"
                                         value={quality}
@@ -589,7 +589,7 @@ export function PdfToJpgTool() {
                                 Converted JPG pages will appear here.
                             </div>
                         ) : (
-                            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
                                 {pages.map((page) => (
                                     <div
                                         key={page.name}

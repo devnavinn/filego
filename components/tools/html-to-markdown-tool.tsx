@@ -38,7 +38,7 @@ export function HtmlToMarkdownTool() {
                 Convert HTML into clean, readable Markdown.
             </p>
 
-            <div className="mt-6 grid gap-4 lg:grid-cols-2">
+            <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-2">
                 <div className="space-y-3">
                     <p className="text-sm font-medium">HTML input</p>
                     <Textarea
@@ -53,7 +53,7 @@ export function HtmlToMarkdownTool() {
                 <div className="space-y-3">
                     <div className="flex items-center justify-between">
                         <p className="text-sm font-medium">Markdown output</p>
-                        <CopyButton value={output} label="Copy" variant="ghost" className="sm:w-auto" />
+                        <CopyButton value={output} label="Copy" variant="ghost" className="w-auto" />
                     </div>
                     <div className="min-h-56 overflow-auto rounded-2xl border border-border/60 bg-muted/30 p-4 sm:min-h-72">
                         {error ? (

@@ -98,7 +98,7 @@ export function AudioCompressorTool() {
                 Reduce audio file size for storage and delivery by lowering the bitrate.
             </p>
 
-            <div className="mt-6 grid gap-4 lg:grid-cols-2">
+            <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-2">
                 <div className="space-y-4">
                     <AudioDropzone
                         onFileSelect={handleFileSelect}
@@ -112,7 +112,7 @@ export function AudioCompressorTool() {
                         <div className="space-y-4 rounded-2xl border border-border/60 bg-muted/30 p-4">
                             <div className="space-y-1.5">
                                 <p className="text-xs font-medium text-muted-foreground">Bitrate</p>
-                                <div className="grid gap-2 sm:grid-cols-2">
+                                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                                     {BITRATES.map((option) => (
                                         <button
                                             key={option.value}

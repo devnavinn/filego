@@ -135,7 +135,7 @@ export function ImageUpscalerTool() {
                 upscaler would, but it enlarges cleanly with less blur.
             </div>
 
-            <div className="mt-6 grid gap-4 lg:grid-cols-2">
+            <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-2">
                 <div className="space-y-4">
                     <ImageDropzone
                         onFileSelect={handleFileSelect}

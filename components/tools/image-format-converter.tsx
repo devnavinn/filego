@@ -111,7 +111,7 @@ export function ImageFormatConverterCore({
             <h2 className="text-lg font-semibold tracking-tight sm:text-xl">{title}</h2>
             <p className="mt-1 text-xs text-muted-foreground sm:text-sm">{description}</p>
 
-            <div className="mt-6 grid gap-4 lg:grid-cols-2">
+            <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-2">
                 <div className="space-y-4">
                     <ImageDropzone
                         onFileSelect={handleFileSelect}

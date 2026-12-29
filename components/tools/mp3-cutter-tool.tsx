@@ -115,7 +115,7 @@ export function Mp3CutterTool() {
                 Trim an audio file to the exact section you need.
             </p>
 
-            <div className="mt-6 grid gap-4 lg:grid-cols-2">
+            <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-2">
                 <div className="space-y-4">
                     <AudioDropzone
                         onFileSelect={handleFileSelect}

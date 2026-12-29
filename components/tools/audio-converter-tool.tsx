@@ -102,7 +102,7 @@ export function AudioConverterTool() {
                 Convert audio files between MP3, WAV, M4A, OGG, and FLAC formats.
             </p>
 
-            <div className="mt-6 grid gap-4 lg:grid-cols-2">
+            <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-2">
                 <div className="space-y-4">
                     <AudioDropzone
                         onFileSelect={handleFileSelect}

@@ -68,7 +68,7 @@ export function QrCodeGeneratorTool() {
                 Turn any text or URL into a downloadable QR code, generated locally.
             </p>
 
-            <div className="mt-6 grid gap-6 lg:grid-cols-2">
+            <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
                 <div className="space-y-4">
                     <div className="space-y-3">
                         <p className="text-sm font-medium">Content</p>

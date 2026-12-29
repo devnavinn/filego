@@ -118,7 +118,7 @@ export function QrCodeScannerTool() {
                 Scan a QR code with your camera or upload an image to decode it.
             </p>
 
-            <div className="mt-6 grid gap-4 lg:grid-cols-2">
+            <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-2">
                 <div className="space-y-3">
                     <div className="relative flex aspect-square items-center justify-center overflow-hidden rounded-2xl border border-border/60 bg-muted/30">
                         <video

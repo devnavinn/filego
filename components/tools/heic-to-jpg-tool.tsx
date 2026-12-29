@@ -195,7 +195,7 @@ export function HeicToJpgTool() {
                         </div>
                     </div>
 
-                    <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                    <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
                         {items.map((item) => (
                             <div
                                 key={item.id}
@@ -213,7 +213,7 @@ export function HeicToJpgTool() {
                                 </div>
 
                                 <div className="min-w-0 flex-1">
-                                    <p className="truncate text-xs font-medium">{item.name}</p>
+                                    <p className="truncate text-xs font-medium" title={item.name}>{item.name}</p>
                                     {item.status === "error" ? (
                                         <p className="truncate text-[11px] text-destructive">{item.error}</p>
                                     ) : (

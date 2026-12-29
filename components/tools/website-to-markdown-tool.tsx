@@ -131,7 +131,7 @@ export function WebsiteToMarkdownTool() {
                             <Download />
                             Download .md
                         </Button>
-                        <CopyButton value={output} label="Copy" variant="ghost" className="sm:w-auto" />
+                        <CopyButton value={output} label="Copy" variant="ghost" className="w-auto" />
                     </div>
                 </div>
                 <div className="min-h-56 overflow-auto rounded-2xl border border-border/60 bg-muted/30 p-4 sm:min-h-72">
