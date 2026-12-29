@@ -1,13 +1,13 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import Link from "next/link";
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 
 import { z } from "zod";
 import { forgotPasswordSchema } from "@/lib/validations/password-reset";
 import { Button } from "@/components/ui/button";
+import { AuthLink } from "@/components/auth/auth-link";
 import { Input } from "@/components/ui/input";
 import {
     Field,
@@ -120,12 +120,12 @@ export function ForgotPasswordForm() {
 
             <p className="text-center text-sm text-muted-foreground">
                 Remembered your password?{" "}
-                <Link
+                <AuthLink
                     href="/login"
                     className="font-medium text-foreground underline underline-offset-4"
                 >
                     Sign in
-                </Link>
+                </AuthLink>
             </p>
         </form>
     );

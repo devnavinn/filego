@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Crown } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { AuthLink } from "@/components/auth/auth-link";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { subscribeToLimitHits, type LimitHit } from "@/hooks/use-file-limits";
 import { PLAN_LIMITS, formatLimitBytes } from "@/lib/plans";
@@ -73,7 +74,7 @@ export function LimitReachedDialog() {
                                         </Button>
                                     )}
                                     <Button asChild className="rounded-xl" onClick={() => setHit(null)}>
-                                        <Link href="/register">Create free account</Link>
+                                        <AuthLink href="/register">Create free account</AuthLink>
                                     </Button>
                                 </>
                             ) : (

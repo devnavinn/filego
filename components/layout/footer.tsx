@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { FilegoMark } from "@/components/filego-logo";
+import { AuthLink } from "@/components/auth/auth-link";
 
 const footerLinks = {
   Product: [
@@ -67,12 +68,12 @@ export function Footer() {
             </p>
 
             <div className="mt-5 flex flex-wrap gap-2">
-              <Link
+              <AuthLink
                 href="/register"
                 className="bg-gradient-brand inline-flex rounded-full px-4 py-2 text-xs font-semibold text-white shadow-md shadow-primary/20 transition-opacity hover:opacity-90"
               >
                 Sign up free
-              </Link>
+              </AuthLink>
               <Link
                 href="/tools"
                 className="inline-flex rounded-full border border-border/60 bg-background px-4 py-2 text-xs font-semibold text-foreground transition-colors hover:border-primary/40 hover:text-primary"

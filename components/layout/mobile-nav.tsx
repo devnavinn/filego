@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { getCategoryIcon, toolCategories } from "@/lib/tools-data";
 import { Button } from "@/components/ui/button";
+import { AuthLink } from "@/components/auth/auth-link";
 import { cn } from "@/lib/utils";
 import { ToolSearch } from "@/components/tool-search";
 import {
@@ -160,13 +161,13 @@ export function MobileNav({ status, user }: MobileNavProps) {
                                     <div className="mt-4 grid gap-2">
                                         <SheetClose asChild>
                                             <Button asChild variant="outline" className="w-full rounded-xl">
-                                                <Link href="/login">Sign in</Link>
+                                                <AuthLink href="/login">Sign in</AuthLink>
                                             </Button>
                                         </SheetClose>
 
                                         <SheetClose asChild>
                                             <Button asChild className="bg-gradient-brand w-full rounded-xl text-white shadow-md shadow-primary/25 hover:opacity-90">
-                                                <Link href="/register">Sign up free</Link>
+                                                <AuthLink href="/register">Sign up free</AuthLink>
                                             </Button>
                                         </SheetClose>
                                     </div>

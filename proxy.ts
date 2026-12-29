@@ -2,6 +2,13 @@ import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { getToken } from "next-auth/jwt";
 
+/** Sends a guest to sign in, then back to the page they asked for. */
+function redirectToLogin(req: NextRequest) {
+    const loginUrl = new URL("/login", req.url);
+    loginUrl.searchParams.set("callbackUrl", `${req.nextUrl.pathname}${req.nextUrl.search}`);
+    return NextResponse.redirect(loginUrl);
+}
+
 export async function proxy(req: NextRequest) {
     const token = await getToken({
         req,
@@ -24,7 +31,7 @@ export async function proxy(req: NextRequest) {
         }
 
         if (!token) {
-            return NextResponse.redirect(new URL("/login", req.url));
+            return redirectToLogin(req);
         }
 
         if (token.role !== "ADMIN") {
@@ -40,12 +47,12 @@ export async function proxy(req: NextRequest) {
     }
 
     if (!token && pathname.startsWith("/dashboard")) {
-        return NextResponse.redirect(new URL("/login", req.url));
+        return redirectToLogin(req);
     }
 
     if (pathname.startsWith("/admin")) {
         if (!token) {
-            return NextResponse.redirect(new URL("/login", req.url));
+            return redirectToLogin(req);
         }
 
         if (token.role !== "ADMIN") {

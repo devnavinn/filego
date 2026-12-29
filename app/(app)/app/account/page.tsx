@@ -3,6 +3,7 @@ import { getServerSession } from "next-auth/next";
 import { Coins, Crown, LogIn, UserRound } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { AuthLink } from "@/components/auth/auth-link";
 import { SignOutButton } from "@/components/native/sign-out-button";
 import { authOptions } from "@/lib/auth-provider";
 import { getUserPlan } from "@/lib/entitlements";
@@ -38,7 +39,7 @@ export default async function NativeAppAccountPage() {
                         </Link>
                     </Button>
                     <Button asChild variant="outline" className="h-11 rounded-xl">
-                        <Link href="/register">Create free account</Link>
+                        <AuthLink href="/register">Create free account</AuthLink>
                     </Button>
                 </div>
             </div>

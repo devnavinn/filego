@@ -1,6 +1,12 @@
 import { RegisterForm } from "@/components/auth/register-form";
 
-export default function RegisterPage() {
+export default async function RegisterPage({
+    searchParams,
+}: {
+    searchParams: Promise<{ callbackUrl?: string }>;
+}) {
+    const { callbackUrl } = await searchParams;
+
     return (
         <main className="min-h-screen bg-background">
             <div className="mx-auto flex min-h-screen max-w-6xl items-center px-4 py-10">
@@ -42,7 +48,7 @@ export default function RegisterPage() {
                                 </p>
                             </div>
 
-                            <RegisterForm />
+                            <RegisterForm callbackUrl={callbackUrl} />
                         </div>
                     </div>
                 </div>

@@ -5,6 +5,7 @@ import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { FieldSeparator } from "@/components/ui/field";
+import { getSafeCallbackUrl } from "@/lib/callback-url";
 import { useIsNativeApp } from "@/lib/native-app";
 
 function GoogleIcon() {
@@ -48,7 +49,7 @@ export function OAuthButtons({ callbackUrl }: { callbackUrl?: string }) {
     async function handleSignIn(provider: "google" | "github") {
         setLoadingProvider(provider);
         try {
-            await signIn(provider, { callbackUrl: callbackUrl || "/dashboard" });
+            await signIn(provider, { callbackUrl: getSafeCallbackUrl(callbackUrl) ?? "/" });
         } finally {
             setLoadingProvider(null);
         }

@@ -1,7 +1,6 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { getSession, signIn } from "next-auth/react";
 import { useState } from "react";
@@ -9,6 +8,8 @@ import { Controller, useForm } from "react-hook-form";
 import { z } from "zod";
 
 import { Button } from "@/components/ui/button";
+import { AuthLink } from "@/components/auth/auth-link";
+import { getSafeCallbackUrl } from "@/lib/callback-url";
 import { Input } from "@/components/ui/input";
 import { OAuthButtons } from "@/components/auth/oauth-buttons";
 import {
@@ -28,17 +29,6 @@ const loginSchema = z.object({
 });
 
 type LoginInput = z.infer<typeof loginSchema>;
-
-function getRoleRedirect(role?: string) {
-    switch (role) {
-        case "ADMIN":
-            return "/admin";
-        case "USER":
-            return "/dashboard";
-        default:
-            return "/dashboard";
-    }
-}
 
 export function LoginForm() {
     const router = useRouter();
@@ -80,7 +70,7 @@ export function LoginForm() {
             const session = await getSession();
             const role = (session?.user as any)?.role;
 
-            const redirectTo = callbackUrl || getRoleRedirect(role);
+            const redirectTo = getSafeCallbackUrl(callbackUrl) ?? (role === "ADMIN" ? "/admin" : "/");
 
             router.push(redirectTo);
             router.refresh();
@@ -128,12 +118,12 @@ export function LoginForm() {
                             <Field data-invalid={fieldState.invalid}>
                                 <div className="flex items-center justify-between gap-3">
                                     <FieldLabel htmlFor="password">Password</FieldLabel>
-                                    <Link
+                                    <AuthLink
                                         href="/forgot-password"
                                         className="text-xs font-medium text-muted-foreground underline underline-offset-4"
                                     >
                                         Forgot password?
-                                    </Link>
+                                    </AuthLink>
                                 </div>
                                 <FieldContent>
                                     <Input
@@ -176,12 +166,12 @@ export function LoginForm() {
 
             <p className="text-center text-sm text-muted-foreground">
                 Don&apos;t have an account?{" "}
-                <Link
+                <AuthLink
                     href="/register"
                     className="font-medium text-foreground underline underline-offset-4"
                 >
                     Create one
-                </Link>
+                </AuthLink>
             </p>
         </form>
     );

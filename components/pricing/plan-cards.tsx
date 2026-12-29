@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Check } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { AuthLink } from "@/components/auth/auth-link";
 import { UpgradeButton } from "@/components/dashboard/upgrade-button";
 import { PLAN_LIMITS, PRO_PASSES, formatLimitBytes, type PassKey, type PlanTier } from "@/lib/plans";
 import type { Pricing } from "@/lib/pricing";
@@ -49,7 +50,7 @@ export function PlanCards({ tier, pricing, expiresAt, isLifetime, callbackUrl = 
                 <div className="mt-auto pt-6">
                     {tier === "guest" ? (
                         <Button asChild variant="outline" className="w-full rounded-xl">
-                            <Link href="/register">Create free account</Link>
+                            <AuthLink href="/register">Create free account</AuthLink>
                         </Button>
                     ) : (
                         <p className="text-center text-sm text-muted-foreground">

@@ -2,13 +2,14 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { REGEXP_ONLY_DIGITS } from "input-otp";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { z } from "zod";
 
 import { Button } from "@/components/ui/button";
+import { AuthLink } from "@/components/auth/auth-link";
+import { withCallbackUrl } from "@/lib/callback-url";
 import {
     InputOTP,
     InputOTPGroup,
@@ -30,7 +31,7 @@ const otpSchema = z.object({
 
 type VerifyOtpInput = z.infer<typeof otpSchema>;
 
-export function VerifyOtpForm({ email }: { email: string }) {
+export function VerifyOtpForm({ email, callbackUrl }: { email: string; callbackUrl?: string }) {
     const router = useRouter();
     const [serverError, setServerError] = useState("");
     const [isSubmitting, setIsSubmitting] = useState(false);
@@ -66,7 +67,7 @@ export function VerifyOtpForm({ email }: { email: string }) {
                 return;
             }
 
-            router.push("/login?verified=1");
+            router.push(withCallbackUrl("/login?verified=1", callbackUrl));
         } catch {
             setServerError("Something went wrong. Please try again.");
         } finally {
@@ -161,12 +162,12 @@ export function VerifyOtpForm({ email }: { email: string }) {
                     {isResending ? "Resending..." : "Resend code"}
                 </button>
 
-                <Link
+                <AuthLink
                     href="/register"
                     className="text-muted-foreground underline underline-offset-4"
                 >
                     Start over
-                </Link>
+                </AuthLink>
             </div>
 
             <FieldSeparator />

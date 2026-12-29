@@ -3,9 +3,9 @@ import { VerifyOtpForm } from "@/components/auth/verify-otp-form";
 export default async function VerifyEmailPage({
     searchParams,
 }: {
-    searchParams: Promise<{ email?: string }>;
+    searchParams: Promise<{ email?: string; callbackUrl?: string }>;
 }) {
-    const { email } = await searchParams;
+    const { email, callbackUrl } = await searchParams;
 
     return (
         <main className="min-h-screen bg-background">
@@ -44,7 +44,7 @@ export default async function VerifyEmailPage({
                                 </p>
                             </div>
 
-                            <VerifyOtpForm email={email ?? ""} />
+                            <VerifyOtpForm email={email ?? ""} callbackUrl={callbackUrl} />
                         </div>
                     </div>
                 </div>

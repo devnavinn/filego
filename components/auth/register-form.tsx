@@ -1,13 +1,14 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { z } from "zod";
 
 import { Button } from "@/components/ui/button";
+import { AuthLink } from "@/components/auth/auth-link";
+import { withCallbackUrl } from "@/lib/callback-url";
 import { Input } from "@/components/ui/input";
 import { OAuthButtons } from "@/components/auth/oauth-buttons";
 import {
@@ -34,7 +35,7 @@ const registerSchema = z.object({
 
 type RegisterInput = z.infer<typeof registerSchema>;
 
-export function RegisterForm() {
+export function RegisterForm({ callbackUrl }: { callbackUrl?: string }) {
     const router = useRouter();
     const [serverError, setServerError] = useState("");
     const [isSubmitting, setIsSubmitting] = useState(false);
@@ -68,7 +69,7 @@ export function RegisterForm() {
                 return;
             }
 
-            router.push(`/verify-email?email=${encodeURIComponent(values.email)}`);
+            router.push(withCallbackUrl(`/verify-email?email=${encodeURIComponent(values.email)}`, callbackUrl));
         } catch {
             setServerError("Something went wrong. Please try again.");
         } finally {
@@ -78,7 +79,7 @@ export function RegisterForm() {
 
     return (
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-            <OAuthButtons />
+            <OAuthButtons callbackUrl={callbackUrl} />
 
             <FieldSet>
                 <FieldGroup>
@@ -176,12 +177,12 @@ export function RegisterForm() {
 
             <p className="text-center text-sm text-muted-foreground">
                 Already have an account?{" "}
-                <Link
+                <AuthLink
                     href="/login"
                     className="font-medium text-foreground underline underline-offset-4"
                 >
                     Sign in
-                </Link>
+                </AuthLink>
             </p>
         </form>
     );

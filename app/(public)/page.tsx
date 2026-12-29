@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { AuthLink } from "@/components/auth/auth-link";
 
 const totalToolCount = toolCategories.reduce((sum, category) => sum + category.tools.length, 0);
 
@@ -427,10 +428,10 @@ export default function HomePage() {
                 size="lg"
                 className="h-12 rounded-full bg-white px-7 text-base font-semibold text-violet-700 shadow-lg hover:bg-white/90"
               >
-                <Link href="/register">
+                <AuthLink href="/register">
                   Create free account
                   <ArrowRight className="ml-1 h-4 w-4" />
-                </Link>
+                </AuthLink>
               </Button>
               <Button
                 asChild

@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { AuthLink } from "@/components/auth/auth-link";
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -104,14 +105,14 @@ export function UserMenu({ status, user }: UserMenuProps) {
             ) : (
                 <>
                     <Button asChild variant="ghost" className="rounded-full">
-                        <Link href="/login">Sign in</Link>
+                        <AuthLink href="/login">Sign in</AuthLink>
                     </Button>
 
                     <Button asChild className="bg-gradient-brand rounded-full px-4 text-white shadow-md shadow-primary/25 hover:opacity-90">
-                        <Link href="/register">
+                        <AuthLink href="/register">
                             Sign up free
                             <ArrowRight className="ml-1 h-4 w-4" />
-                        </Link>
+                        </AuthLink>
                     </Button>
                 </>
             )}
