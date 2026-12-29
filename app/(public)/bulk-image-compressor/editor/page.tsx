@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { ImageCompressor } from "@/components/image-compressor";
 
 export const metadata: Metadata = {
-    title: "Bulk Image Compressor Editor | Filego",
+    title: "Bulk Image Compressor Editor",
     description:
         "Compress, convert, resize, and export multiple images in the Filego bulk image editor.",
     robots: {

@@ -4,8 +4,7 @@ import { AdSlot } from "@/components/ads/ad-slot";
 
 const siteUrl = "https://www.filego.in";
 const pageUrl = `${siteUrl}/bulk-image-compress`;
-const title =
-  "Bulk Image Compressor Online Free – Compress Multiple Images Without Losing Visible Quality | Filego";
+const title = "Bulk Image Compressor Online Free – Many at Once";
 
 const description =
   "Compress multiple images online with local browser processing. Batch optimize JPG, PNG, WebP, AVIF, GIF, and BMP with quality controls, folder support, and instant downloads.";

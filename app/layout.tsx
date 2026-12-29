@@ -39,7 +39,7 @@ export const metadata: Metadata = {
     default: "Filego",
     template: "%s | Filego",
   },
-  description: "Filego helps teams manage files and workflow faster.",
+  description: "Free online tools to edit, convert and compress PDFs, images, video, audio and documents.",
   other: {
     "google-adsense-account": "ca-pub-4796389804860566",
   },

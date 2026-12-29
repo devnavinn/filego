@@ -5,7 +5,7 @@ const SITE_NAME = "Filego";
 const SITE_URL = "https://www.filego.in";
 
 export const metadata: Metadata = {
-    title: `Security and Trust | ${SITE_NAME}`,
+    title: "Security and Trust",
     description:
         "Learn how Filego approaches document security, privacy, access control, and operational reliability for PDF, image, and file workflows.",
     alternates: {

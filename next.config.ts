@@ -22,6 +22,11 @@ const nextConfig: NextConfig = {
         destination: "/bulk-image-compressor",
         permanent: true,
       },
+      {
+        source: "/sign-in",
+        destination: "/login",
+        permanent: true,
+      },
       // Standalone tool pages duplicated the /tools/<category>/<tool> pages.
       // Keep one URL per tool so search engines don't see near-duplicates.
       ...[

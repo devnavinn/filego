@@ -3,7 +3,7 @@ import { ComingSoon } from "@/components/coming-soon";
 
 // Placeholder until the docs exist; keep it out of search results.
 export const metadata: Metadata = {
-  title: "API Docs | Filego",
+  title: "API Docs",
   robots: { index: false, follow: true },
 };
 

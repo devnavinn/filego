@@ -7,7 +7,7 @@ const SITE_NAME = "Filego";
 const SITE_URL = "https://www.filego.in";
 
 export const metadata: Metadata = {
-    title: `Contact ${SITE_NAME} | Support, Security & General Inquiries`,
+    title: "Contact Us – Support, Security & General Inquiries",
     description:
         "Contact Filego for product questions, account support, billing help, partnerships, or security-related inquiries. Typical response time is 1–2 business days.",
     alternates: {

@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-    title: "Terms of Service | Filego",
+    title: "Terms of Service",
+    alternates: { canonical: "https://www.filego.in/terms" },
     description:
         "Read the Terms of Service for using Filego, including account rules, acceptable use, billing, and service limitations.",
 };

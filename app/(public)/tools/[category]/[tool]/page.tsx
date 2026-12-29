@@ -9,6 +9,7 @@ import { ToolCard } from "@/components/tool-card"
 import { ToolGuide } from "@/components/tools/tool-guide"
 import { ToolRenderer } from "@/components/tools/tool-renderer"
 import { getToolContent } from "@/lib/tool-content"
+import { getToolSeo } from "@/lib/tool-seo"
 import { categoryIconMap, getToolBySlugs, NOINDEX_TOOL_SLUGS, toolCategories } from "@/lib/tools-data"
 import { cn } from "@/lib/utils"
 
@@ -39,11 +40,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     }
 
     const canonical = `${SITE_URL}/tools/${data.category.slug}/${data.tool.slug}`
-    const title =
-        data.tool.seoTitle ?? `${data.tool.name} – Free Online Tool | ${data.category.title} | Filego`
-    const description =
-        data.tool.seoDescription ??
-        `${data.tool.name} online tool for fast browser-based file processing and downloads.`
+    const seo = getToolSeo(data.tool.slug)
+    const title = seo?.title ?? `${data.tool.name} – Free Online Tool`
+    const description = seo?.description ?? data.tool.shortDescription
 
     return {
         title,

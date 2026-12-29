@@ -20,8 +20,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     if (!post) notFound();
 
     return {
-        title: post.seoTitle || post.title,
+        // The root layout adds the brand, so drop it from titles that already end with it.
+        title: (post.seoTitle || post.title).replace(/\s*[|–-]\s*Filego\s*$/i, ""),
         description: post.seoDescription || post.excerpt,
+        alternates: { canonical: `https://www.filego.in/blog/${slug}` },
         openGraph: {
             title: post.seoTitle || post.title,
             description: post.seoDescription || post.excerpt,

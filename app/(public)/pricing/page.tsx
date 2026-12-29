@@ -11,7 +11,7 @@ import { authOptions } from "@/lib/auth-provider";
 import { getUserPlan } from "@/lib/entitlements";
 
 export const metadata: Metadata = {
-  title: "Pricing | Filego",
+  title: "Pricing",
   description:
     "Filego is free to use. Upgrade to Filego Pro for bigger files, unlimited batches, more AI generations and no ads, with a one-time payment in your local currency.",
   alternates: { canonical: "/pricing" },

@@ -1,4 +1,11 @@
+import type { Metadata } from "next";
+
 import { VerifyOtpForm } from "@/components/auth/verify-otp-form";
+
+export const metadata: Metadata = {
+    title: "Verify Your Email",
+    robots: { index: false, follow: true },
+};
 
 export default async function VerifyEmailPage({
     searchParams,

@@ -15,8 +15,6 @@ export type ToolItem = {
     name: string
     slug: string
     shortDescription: string
-    seoTitle?: string
-    seoDescription?: string
 }
 
 export type ToolCategory = {
@@ -40,8 +38,6 @@ const createTool = (name: string, shortDescription: string): ToolItem => ({
         .replace(/[^a-z0-9]+/g, "-")
         .replace(/(^-|-$)/g, ""),
     shortDescription,
-    seoTitle: `${name} Tool – Free Online Converter & Utility`,
-    seoDescription: `${name} tool for fast, secure, browser-based processing. Upload files, process instantly, and download results in seconds.`,
 })
 
 /**
@@ -257,48 +253,18 @@ export const toolCategories: ToolCategory[] = [
         seoDescription:
             "Use AI-powered tools for OCR, handwriting recognition, document summarization, resume parsing, and PDF question answering.",
         tools: [
-            {
-                ...createTool("AI Photo Editor", "Edit photos with a prompt: remove objects, change backgrounds, and more."),
-                seoTitle: "AI Photo Editor – Remove Objects & Change Backgrounds Online",
-                seoDescription:
-                    "Edit photos by typing what you want. Remove people and objects, change or whiten the background, create professional headshots and product photos with AI. Pay per edit, no subscription.",
-            },
+            createTool("AI Photo Editor", "Edit photos with a prompt: remove objects, change backgrounds, and more."),
             createTool("OCR Image to Text", "Extract readable text from images."),
             createTool("PDF OCR", "Recognize text from scanned PDF documents."),
             createTool("Handwriting to Text", "Convert handwriting into editable text."),
             createTool("Speech to Text", "Transcribe spoken audio into text with AI."),
-            {
-                ...createTool("Subtitle Generator", "Create SRT and VTT subtitles from any video or audio with AI."),
-                seoTitle: "AI Subtitle Generator – Free SRT & VTT Captions from Video",
-                seoDescription:
-                    "Upload a video or audio file and get timed SRT or VTT subtitles for YouTube, Reels, and Shorts. Translate captions into Hindi and 35+ languages. Free to try.",
-            },
+            createTool("Subtitle Generator", "Create SRT and VTT subtitles from any video or audio with AI."),
             createTool("Document Summarizer", "Summarize long documents quickly."),
-            {
-                ...createTool("PDF to Quiz & Flashcards", "Turn notes and PDFs into a practice quiz and flashcards with AI."),
-                seoTitle: "PDF to Quiz & Flashcards Maker – Free AI Quiz Generator",
-                seoDescription:
-                    "Upload a PDF, notes, or textbook chapter and get a multiple-choice quiz with answers and explanations, plus flashcards for Anki and Quizlet. Works in Hindi and 35+ languages.",
-            },
-            {
-                ...createTool("Document Translator", "Translate PDF, Word, and text files into 35+ languages with AI."),
-                seoTitle: "AI Document Translator – Translate PDF & Word Files Online Free",
-                seoDescription:
-                    "Translate PDF, DOCX, and TXT files into Hindi, Tamil, Bengali, Spanish, Arabic and 35+ languages with AI. Download as Word or PDF.",
-            },
-            {
-                ...createTool("YouTube Summarizer", "Summarize any YouTube video with key points and timestamped chapters."),
-                seoTitle: "YouTube Video Summarizer – Free AI Summary with Timestamps",
-                seoDescription:
-                    "Paste a YouTube link and get an AI summary, key points, and clickable timestamped chapters in English, Hindi, and 35+ languages. Free to try.",
-            },
+            createTool("PDF to Quiz & Flashcards", "Turn notes and PDFs into a practice quiz and flashcards with AI."),
+            createTool("Document Translator", "Translate PDF, Word, and text files into 35+ languages with AI."),
+            createTool("YouTube Summarizer", "Summarize any YouTube video with key points and timestamped chapters."),
             createTool("Resume Parser", "Extract structured data from resumes."),
-            {
-                ...createTool("ATS Resume Checker", "Score your resume against a job description and get fixes."),
-                seoTitle: "ATS Resume Checker – Free Resume Score & Keyword Match",
-                seoDescription:
-                    "Check your resume against any job description. Get an ATS score, missing keywords, and specific fixes to get shortlisted on Naukri, LinkedIn, and company portals. Free.",
-            },
+            createTool("ATS Resume Checker", "Score your resume against a job description and get fixes."),
             createTool("AI File Chat", "Ask questions and get answers from PDFs and documents."),
         ],
     },

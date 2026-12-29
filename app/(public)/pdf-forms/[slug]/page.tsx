@@ -20,10 +20,12 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const { slug } = await params;
+    const alternates = { canonical: `https://www.filego.in/pdf-forms/${slug}` };
 
     if (slug === MCQ_SLUG) {
         return {
-            title: "MCQ / Quiz Builder – Create a Fillable Quiz PDF | Filego",
+            alternates,
+            title: "MCQ / Quiz Builder – Create a Fillable Quiz PDF",
             description:
                 "Build a multiple-choice quiz or test with your own questions and answer choices, then download it as a fillable PDF.",
         };
@@ -31,7 +33,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
     if (slug === UPLOAD_SLUG) {
         return {
-            title: "Upload Your PDF Form – Fill or Add Fields Online | Filego",
+            alternates,
+            title: "Upload Your PDF Form – Fill or Add Fields Online",
             description:
                 "Upload any PDF to fill in its existing fields, or add new text fields and checkboxes to it, then download the completed document.",
         };
@@ -41,7 +44,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     if (!template) return {};
 
     return {
-        title: `${template.name} – Free Fillable PDF Template | Filego`,
+        alternates,
+        title: `${template.name} – Free Fillable PDF Template`,
         description: template.description,
     };
 }

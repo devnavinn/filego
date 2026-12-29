@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-    title: "Privacy Policy | Filego",
+    title: "Privacy Policy",
+    alternates: { canonical: "https://www.filego.in/privacy" },
     description:
         "Read Filego's Privacy Policy to understand how we handle files, analytics, advertising, cookies, and account data.",
 };

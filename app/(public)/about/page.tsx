@@ -7,7 +7,8 @@ import { cn } from "@/lib/utils";
 import { categoryIconMap, toolCategories } from "@/lib/tools-data";
 
 export const metadata: Metadata = {
-  title: "About | Filego",
+  title: "About",
+  alternates: { canonical: "https://www.filego.in/about" },
   description:
     "Filego is a fast, privacy-first workspace for PDF, image, video, and document tools. Learn what we build and why.",
 };

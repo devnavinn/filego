@@ -1,4 +1,5 @@
 // app/blog/page.tsx
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
@@ -13,6 +14,20 @@ export const revalidate = 3600;
 type Props = {
     searchParams: Promise<{ page?: string }>;
 };
+
+export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
+    const page = Math.max(1, Number((await searchParams).page) || 1);
+    const suffix = page > 1 ? ` – Page ${page}` : "";
+
+    return {
+        title: `Blog: PDF, Image & Document How-To Guides${suffix}`,
+        description:
+            "Step-by-step guides to compress, convert, merge and edit PDFs, images, video and documents online, plus tips for using AI tools on your files.",
+        alternates: {
+            canonical: `https://www.filego.in/blog${page > 1 ? `?page=${page}` : ""}`,
+        },
+    };
+}
 
 function formatDate(date: Date | string) {
     return new Date(date).toLocaleDateString("en-US", {

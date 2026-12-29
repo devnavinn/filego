@@ -5,7 +5,7 @@ import { buildToolJsonLd } from "@/lib/seo";
 import { AdSlot } from "@/components/ads/ad-slot";
 
 export const metadata: Metadata = {
-  title: "Free Image Compressor Without Losing Quality Online | Filego",
+  title: "Free Image Compressor Without Losing Quality Online",
   description:
     "Compress JPG, PNG, WebP, and AVIF images online for free with private browser-based processing, live quality preview, resize controls, and instant download.",
   keywords: [

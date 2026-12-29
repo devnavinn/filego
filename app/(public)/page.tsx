@@ -143,7 +143,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
 
   title: {
-    default: "Free PDF, Image & Document Tools Online | Filego",
+    absolute: "Free PDF, Image & Document Tools Online | Filego",
     template: "%s | Filego",
   },
 

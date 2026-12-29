@@ -33,7 +33,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const canonical = `${SITE_URL}/tools/${category.slug}`
 
     return {
-        title: category.seoTitle ?? `${category.title} | Filego`,
+        title: category.seoTitle ?? category.title,
         description: category.seoDescription ?? category.description,
         alternates: {
             canonical,

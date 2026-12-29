@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 const SITE_URL = "https://www.filego.in";
 
 export const metadata: Metadata = {
-  title: "System Status | Filego",
+  title: "System Status",
   description:
     "Current operational status of Filego's tools, AI features, sign-in, and billing.",
   alternates: {

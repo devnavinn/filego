@@ -5,7 +5,7 @@ const SITE_NAME = "Filego";
 const SITE_URL = "https://www.filego.in";
 
 export const metadata: Metadata = {
-    title: `Cookie Policy | ${SITE_NAME}`,
+    title: "Cookie Policy",
     description:
         "Read the Filego cookie policy to understand how we use essential, analytics, advertising, and consent cookies, how long they last, and how you can manage them.",
     alternates: {

@@ -18,7 +18,7 @@ import { PLAN_LIMITS, formatLimitBytes } from "@/lib/plans";
 const SITE_URL = "https://www.filego.in";
 
 export const metadata: Metadata = {
-  title: "Help Center | Filego",
+  title: "Help Center",
   description:
     "Answers about using Filego's tools, AI features, accounts, billing, and privacy — plus how to reach support.",
   alternates: {

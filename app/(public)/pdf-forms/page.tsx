@@ -6,7 +6,7 @@ import { buildToolMetadata, buildToolJsonLd } from "@/lib/seo";
 import { AdSlot } from "@/components/ads/ad-slot";
 
 const path = "/pdf-forms";
-const title = "PDF Forms – Fill & Create Fillable PDF Forms Online | Filego";
+const title = "PDF Forms – Fill & Create Fillable PDF Forms Online";
 const description =
   "Fill in existing PDF forms in your browser, or add new text fields and checkboxes to any PDF and download the completed document. No printing or scanning required.";
 
