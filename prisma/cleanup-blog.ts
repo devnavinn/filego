@@ -12,7 +12,7 @@
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { neonConfig } from "@neondatabase/serverless";
-import type { BlogPost, Prisma } from "@prisma/client";
+import type { BlogPost } from "@prisma/client";
 import ws from "ws";
 import { MERGED_BLOG_POSTS, PAUSED_BLOG_POSTS } from "@/lib/blog-redirects";
 import { PLAN_LIMITS } from "@/lib/plans";
@@ -24,6 +24,8 @@ neonConfig.webSocketConstructor = ws;
 
 const SITE = "https://www.filego.in";
 const DIR = path.join(process.cwd(), "prisma/blog-cleanup");
+// One round trip per post, so allow far more than Prisma's 5-second default.
+const TRANSACTION = { maxWait: 20_000, timeout: 180_000 };
 const REMOVED = { ...MERGED_BLOG_POSTS, ...PAUSED_BLOG_POSTS };
 
 const toolPaths = new Map<string, string>(
@@ -129,12 +131,12 @@ async function redirectsAreLive() {
 
 async function restore(file: string) {
     const { posts, created } = JSON.parse(readFileSync(file, "utf8")) as { posts: BlogPost[]; created: string[] };
-    await prisma.$transaction([
-        ...posts.map(({ id, title, excerpt, content, seoTitle, seoDescription, status }) =>
-            prisma.blogPost.update({ where: { id }, data: { title, excerpt, content, seoTitle, seoDescription, status } })
-        ),
-        prisma.blogPost.updateMany({ where: { slug: { in: created } }, data: { status: "DRAFT" } }),
-    ]);
+    await prisma.$transaction(async (tx) => {
+        for (const { id, title, excerpt, content, seoTitle, seoDescription, status } of posts) {
+            await tx.blogPost.update({ where: { id }, data: { title, excerpt, content, seoTitle, seoDescription, status } });
+        }
+        await tx.blogPost.updateMany({ where: { slug: { in: created } }, data: { status: "DRAFT" } });
+    }, TRANSACTION);
     console.log(`Restored ${posts.length} posts.`);
 }
 
@@ -191,14 +193,13 @@ async function main() {
     writeFileSync(backup, JSON.stringify({ posts: [...remove, ...update.map((u) => u.post)], created: create.map((r) => r.slug) }, null, 1));
     console.log(`\nBackup saved: ${backup}`);
 
-    const writes: Prisma.PrismaPromise<unknown>[] = [
-        ...create.map(({ slug, title, excerpt, content, seoTitle, seoDescription, category, tags }) =>
-            prisma.blogPost.create({ data: { slug, title, excerpt, content, seoTitle, seoDescription, category, tags: tags ?? [], status: "PUBLISHED", publishedAt: new Date() } })
-        ),
-        ...update.map(({ post, data }) => prisma.blogPost.update({ where: { id: post.id }, data })),
-        prisma.blogPost.updateMany({ where: { id: { in: remove.map((p) => p.id) } }, data: { status: "DRAFT" } }),
-    ];
-    await prisma.$transaction(writes);
+    await prisma.$transaction(async (tx) => {
+        for (const { slug, title, excerpt, content, seoTitle, seoDescription, category, tags } of create) {
+            await tx.blogPost.create({ data: { slug, title, excerpt, content, seoTitle, seoDescription, category, tags: tags ?? [], status: "PUBLISHED", publishedAt: new Date() } });
+        }
+        for (const { post, data } of update) await tx.blogPost.update({ where: { id: post.id }, data });
+        await tx.blogPost.updateMany({ where: { id: { in: remove.map((p) => p.id) } }, data: { status: "DRAFT" } });
+    }, TRANSACTION);
     console.log("Done. The live blog updates within about an hour, when its cache expires.");
 }
 
