@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { MERGED_BLOG_POSTS, PAUSED_BLOG_POSTS } from "./lib/blog-redirects";
 
 const nextConfig: NextConfig = {
   images: {
@@ -50,6 +51,16 @@ const nextConfig: NextConfig = {
         destination: "/tools/pdf-tools/jpg-to-pdf",
         permanent: false,
       },
+      ...Object.entries(MERGED_BLOG_POSTS).map(([from, to]) => ({
+        source: `/blog/${from}`,
+        destination: `/blog/${to}`,
+        permanent: true,
+      })),
+      ...Object.entries(PAUSED_BLOG_POSTS).map(([from, to]) => ({
+        source: `/blog/${from}`,
+        destination: `/blog/${to}`,
+        permanent: false,
+      })),
     ];
   },
 
