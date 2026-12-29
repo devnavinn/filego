@@ -67,6 +67,46 @@ export const imageToolsContent: Record<string, ToolContent> = {
         ],
     },
 
+    "background-remover": {
+        processing: "browser",
+        intro: [
+            "Background Remover finds the main subject of a photo and cuts it out. Download it as a transparent PNG, or put white or any other colour behind it for product listings, ID photos and profile pictures.",
+            "The AI model runs inside your browser, so your photo is never uploaded. The first time you use it, your browser downloads the model. After that it is normally kept on your device, so later photos start faster.",
+        ],
+        howToTitle: "How to remove the background from a photo",
+        steps: [
+            "Add a PNG, JPG or WebP photo.",
+            "Choose Standard for people or when you're on a phone, or Detailed for products and objects on a computer.",
+            "Select Remove background and wait. It usually takes several seconds on a computer and longer on a phone.",
+            "Keep the transparent background, or choose white or a colour.",
+            "Download the PNG or JPG.",
+        ],
+        tips: [
+            "Photos with one clear subject, good light and a plain background give the cleanest edges.",
+            "If part of the subject is missing or some background is left, try the other mode or crop closer first.",
+            "Loose hair, fur, glass and thin straps are the hardest parts. Zoom in on the edges before you use the result.",
+            "The first download is about 60 MB for Standard and 115 MB for Detailed, so use Wi-Fi if your data is limited.",
+        ],
+        faqs: [
+            {
+                q: "Is my photo uploaded?",
+                a: "No. Your browser downloads the AI model, then does all the work on your device.",
+            },
+            {
+                q: "Why does it say it couldn't find a subject?",
+                a: "Busy or dark photos with several people or objects can confuse the model. Try the other mode, or crop the photo so the subject fills most of it.",
+            },
+            {
+                q: "Why does Detailed fail on my phone?",
+                a: "Detailed needs around 2 GB of free memory, which most phone browsers don't allow. Use Standard on phones.",
+            },
+            {
+                q: "Does it make the photo smaller?",
+                a: "No, the cut-out has the same width and height as your photo. Only photos above about 16 megapixels are scaled down, because some browsers can't handle larger ones.",
+            },
+        ],
+    },
+
     "png-to-jpg": {
         processing: "browser",
         intro: [

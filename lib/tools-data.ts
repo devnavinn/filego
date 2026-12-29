@@ -43,9 +43,8 @@ const createTool = (name: string, shortDescription: string): ToolItem => ({
 /**
  * Tool pages kept out of search results and the sitemap:
  * - image-compressor is a hub linking to /image-squoosh and /bulk-image-compressor (the indexed pages).
- * - background-remover has no working implementation yet.
  */
-export const NOINDEX_TOOL_SLUGS: ReadonlySet<string> = new Set(["image-compressor", "background-remover"])
+export const NOINDEX_TOOL_SLUGS: ReadonlySet<string> = new Set(["image-compressor"])
 
 export const toolCategories: ToolCategory[] = [
     {
@@ -94,7 +93,7 @@ export const toolCategories: ToolCategory[] = [
             createTool("Image Compressor", "Reduce image file size for web and sharing."),
             createTool("Image Resizer", "Resize images to exact dimensions quickly."),
             createTool("Image Cropper", "Crop images for banners, thumbnails, and product photos."),
-            createTool("Background Remover", "Remove image backgrounds for clean transparent results."),
+            createTool("Background Remover", "Remove the background from a photo and get a transparent PNG."),
             createTool("PNG to JPG", "Convert PNG images into JPG format."),
             createTool("JPG to PNG", "Convert JPG images into PNG format."),
             createTool("WEBP to JPG", "Convert WEBP files into JPG format."),

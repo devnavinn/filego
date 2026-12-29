@@ -17,7 +17,7 @@ type ImageDropzoneProps = {
     className?: string
 }
 
-const CHECKERBOARD_STYLE = {
+export const CHECKERBOARD_STYLE = {
     backgroundImage:
         "linear-gradient(45deg, var(--color-border) 25%, transparent 25%), linear-gradient(-45deg, var(--color-border) 25%, transparent 25%), linear-gradient(45deg, transparent 75%, var(--color-border) 75%), linear-gradient(-45deg, transparent 75%, var(--color-border) 75%)",
     backgroundSize: "16px 16px",
