@@ -1,5 +1,5 @@
 import type { NextConfig } from "next";
-import { MERGED_BLOG_POSTS, PAUSED_BLOG_POSTS } from "./lib/blog-redirects";
+import { MERGED_BLOG_POSTS } from "./lib/blog-redirects";
 
 const nextConfig: NextConfig = {
   images: {
@@ -55,11 +55,6 @@ const nextConfig: NextConfig = {
         source: `/blog/${from}`,
         destination: `/blog/${to}`,
         permanent: true,
-      })),
-      ...Object.entries(PAUSED_BLOG_POSTS).map(([from, to]) => ({
-        source: `/blog/${from}`,
-        destination: `/blog/${to}`,
-        permanent: false,
       })),
     ];
   },

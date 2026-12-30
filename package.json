@@ -18,7 +18,8 @@
     "seed:security-guides": "tsx --env-file=.env.local prisma/seed-security-tool-guides.ts",
     "seed:developer-guides": "tsx --env-file=.env.local prisma/seed-developer-tool-guides.ts",
     "seed:pdf-remaining-guides": "tsx --env-file=.env.local prisma/seed-pdf-remaining-guides.ts",
-    "blog:cleanup": "tsx --env-file=.env.local prisma/cleanup-blog.ts"
+    "blog:cleanup": "tsx --env-file=.env.local prisma/cleanup-blog.ts",
+    "blog:publish": "tsx --env-file=.env.local prisma/publish-posts.ts"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"

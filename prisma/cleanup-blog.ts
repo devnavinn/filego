@@ -9,16 +9,17 @@
 // Deploy first: --apply checks that the live site already redirects the merged posts.
 // Posts are never deleted. Merged posts are set to DRAFT and stay in the admin.
 
-import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { neonConfig } from "@neondatabase/serverless";
 import type { BlogPost } from "@prisma/client";
 import ws from "ws";
-import { MERGED_BLOG_POSTS, PAUSED_BLOG_POSTS } from "@/lib/blog-redirects";
+import { MERGED_BLOG_POSTS } from "@/lib/blog-redirects";
 import { PLAN_LIMITS } from "@/lib/plans";
 import { prisma } from "@/lib/prisma";
 import { toolCategories } from "@/lib/tools-data";
 import { POST_EDITS } from "./blog-cleanup/edits";
+import { loadPosts, type PostFields } from "./blog-cleanup/load-posts";
 
 neonConfig.webSocketConstructor = ws;
 
@@ -26,7 +27,7 @@ const SITE = "https://www.filego.in";
 const DIR = path.join(process.cwd(), "prisma/blog-cleanup");
 // One round trip per post, so allow far more than Prisma's 5-second default.
 const TRANSACTION = { maxWait: 20_000, timeout: 180_000 };
-const REMOVED = { ...MERGED_BLOG_POSTS, ...PAUSED_BLOG_POSTS };
+const REMOVED = MERGED_BLOG_POSTS;
 
 const toolPaths = new Map<string, string>(
     toolCategories.flatMap((c) => c.tools.map((t) => [t.slug, `/tools/${c.slug}/${t.slug}`] as const))
@@ -39,39 +40,6 @@ const OTHER_PAGES = new Set([
 const OLD_TOOL_NAMES: Record<string, string> = {
     "merge-pdf": "pdf-merge", "split-pdf": "pdf-split", "compress-pdf": "pdf-compress", "add-watermark": "pdf-watermark",
 };
-
-type Fields = Pick<BlogPost, "title" | "excerpt" | "content" | "seoTitle" | "seoDescription">;
-type Rewrite = Fields & { slug: string; category?: string; tags?: string[] };
-
-function loadRewrites(): Map<string, Rewrite> {
-    const dir = path.join(DIR, "posts");
-    return new Map(
-        readdirSync(dir).filter((f) => f.endsWith(".md")).map((file) => {
-            const slug = file.replace(/\.md$/, "");
-            const text = readFileSync(path.join(dir, file), "utf8");
-            const split = text.indexOf("\n---\n");
-            const meta = Object.fromEntries(
-                text.slice(0, split).split("\n").map((line) => {
-                    const colon = line.indexOf(": ");
-                    return [line.slice(0, colon), line.slice(colon + 2)];
-                })
-            );
-            for (const key of ["title", "seoTitle", "seoDescription", "excerpt"]) {
-                if (!meta[key]) throw new Error(`${file}: missing ${key}`);
-            }
-            return [slug, {
-                slug,
-                title: meta.title,
-                seoTitle: meta.seoTitle,
-                seoDescription: meta.seoDescription,
-                excerpt: meta.excerpt,
-                category: meta.category,
-                tags: meta.tags?.split(",").map((t: string) => t.trim()),
-                content: text.slice(split + 5).trim(),
-            }];
-        })
-    );
-}
 
 function fixLink(href: string) {
     const url = href.replace(/^https?:\/\/(www\.)?filego\.in(?=\/|$)/, "") || "/";
@@ -103,7 +71,7 @@ function fixContent(slug: string, content: string) {
 const withoutBrand = (title: string | null) =>
     title?.replace(/\s*[|–-]\s*Filego( [\w ]+)?\s*$/i, "") ?? null;
 
-function check(slug: string, post: Fields, live: Set<string>) {
+function check(slug: string, post: PostFields, live: Set<string>) {
     const problems: string[] = [];
     for (const [, href] of post.content.matchAll(/\]\(([^)\s]+)\)/g)) {
         const pathname = href.split("#")[0];
@@ -111,7 +79,6 @@ function check(slug: string, post: Fields, live: Set<string>) {
         const blog = pathname.match(/^\/blog\/(.+)$/)?.[1];
         const known = blog ? live.has(blog) : OTHER_PAGES.has(pathname) || [...toolPaths.values()].includes(pathname);
         if (!known) problems.push(`broken link ${href}`);
-        if (pathname.endsWith("/background-remover")) problems.push("links to the Background Remover");
     }
     if (/\[web:\d|as a PUBLISHED/.test(post.content)) problems.push("leftover junk text");
     if (/^# /m.test(post.content.replace(/```[\s\S]*?```/g, ""))) problems.push("second main heading");
@@ -144,7 +111,7 @@ async function main() {
     const restoreAt = process.argv.indexOf("--restore");
     if (restoreAt > -1) return restore(process.argv[restoreAt + 1]);
 
-    const rewrites = loadRewrites();
+    const rewrites = loadPosts();
     const posts = await prisma.blogPost.findMany();
     const bySlug = new Map(posts.map((p) => [p.slug, p]));
     const published = posts.filter((p) => p.status === "PUBLISHED");
@@ -159,15 +126,15 @@ async function main() {
         if (!live.has(slug)) problems.push(`not a published post: ${slug}`);
     }
 
-    const update: { post: BlogPost; data: Fields }[] = [];
+    const update: { post: BlogPost; data: PostFields }[] = [];
     for (const post of published) {
         if (post.slug in REMOVED) continue;
         const rewrite = rewrites.get(post.slug);
-        const data: Fields = rewrite
+        const data: PostFields = rewrite
             ? { title: rewrite.title, excerpt: rewrite.excerpt, content: rewrite.content, seoTitle: rewrite.seoTitle, seoDescription: rewrite.seoDescription }
             : { title: post.title, excerpt: post.excerpt, content: fixContent(post.slug, post.content), seoTitle: withoutBrand(post.seoTitle), seoDescription: post.seoDescription };
         problems.push(...check(post.slug, data, live));
-        if ((Object.keys(data) as (keyof Fields)[]).some((k) => data[k] !== post[k])) update.push({ post, data });
+        if ((Object.keys(data) as (keyof PostFields)[]).some((k) => data[k] !== post[k])) update.push({ post, data });
     }
     for (const r of create) problems.push(...check(r.slug, r, live));
 

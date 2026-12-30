@@ -36,6 +36,8 @@ export const MERGED_BLOG_POSTS: Record<string, string> = {
     "how-to-convert-png-to-jpg-for-smaller-image-files": "how-to-convert-png-to-jpg-online-free",
     "how-to-convert-jpg-to-png-online-and-when-it-makes-sense": "how-to-convert-jpg-to-png-online-free",
     "how-to-upscale-an-image-online-with-ai-for-better-detail": "how-to-upscale-an-image-with-ai-online",
+    "remove-image-background-online-free-instant-accurate-ai-background-remover": "how-to-remove-image-background-online-free",
+    "how-to-remove-a-background-from-an-image-online": "how-to-remove-image-background-online-free",
 
     // Documents, developer, video
     "how-to-compare-two-text-files-and-spot-differences-online": "how-to-compare-two-text-files-online-free",
@@ -49,14 +51,4 @@ export const MERGED_BLOG_POSTS: Record<string, string> = {
     "how-to-convert-7z-to-zip": "convert-zip-tar-and-7z-files",
     "how-to-convert-tar-to-7z": "convert-zip-tar-and-7z-files",
     "how-to-convert-7z-to-tar": "convert-zip-tar-and-7z-files",
-}
-
-/**
- * Posts about the Background Remover, which doesn't work yet. The redirect is
- * temporary: when the tool works, remove an entry and publish its post again.
- */
-export const PAUSED_BLOG_POSTS: Record<string, string> = {
-    "remove-image-background-online-free-instant-accurate-ai-background-remover": "how-to-edit-photos-with-ai-remove-objects-change-background",
-    "how-to-remove-image-background-online-free": "how-to-edit-photos-with-ai-remove-objects-change-background",
-    "how-to-remove-a-background-from-an-image-online": "how-to-edit-photos-with-ai-remove-objects-change-background",
 }
