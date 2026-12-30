@@ -3,6 +3,7 @@ import type { MetadataRoute } from "next"
 
 import { prisma } from "@/lib/prisma"
 import { NOINDEX_TOOL_SLUGS, toolCategories } from "@/lib/tools-data"
+import { EXAM_PHOTO_PAGES } from "@/lib/exam-photo-pages"
 import { FORM_TEMPLATES } from "@/lib/pdf-form-templates"
 
 export const dynamic = "force-dynamic"
@@ -83,6 +84,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         priority: 0.75,
     }))
 
+    const examPhotoEntries: MetadataRoute.Sitemap = EXAM_PHOTO_PAGES.map((page) => ({
+        url: toAbsoluteUrl(`/exam-photo/${page.slug}`),
+        lastModified: now,
+        changeFrequency: "weekly",
+        priority: 0.75,
+    }))
+
     const posts = await prisma.blogPost.findMany({
         where: {
             status: "PUBLISHED",
@@ -109,6 +117,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         ...categoryEntries,
         ...singleToolEntries,
         ...pdfFormEntries,
+        ...examPhotoEntries,
         ...blogEntries,
     ]
 }

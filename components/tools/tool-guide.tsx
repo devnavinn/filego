@@ -6,6 +6,8 @@ import type { ToolContent } from "@/lib/tool-content/types"
 
 type ToolGuideProps = {
     toolName: string
+    /** Replaces "About <tool name>". */
+    title?: string
     content: ToolContent
 }
 
@@ -48,7 +50,7 @@ function PrivacyNote({ processing }: { processing: ToolContent["processing"] }) 
 }
 
 /** Written guide rendered under a tool: intro, steps, tips, privacy, limits and FAQ (with FAQPage schema). */
-export function ToolGuide({ toolName, content }: ToolGuideProps) {
+export function ToolGuide({ toolName, title = `About ${toolName}`, content }: ToolGuideProps) {
     const faqSchema = {
         "@context": "https://schema.org",
         "@type": "FAQPage",
@@ -66,7 +68,7 @@ export function ToolGuide({ toolName, content }: ToolGuideProps) {
             <div className="mx-auto max-w-3xl space-y-10 text-[15px] leading-7 text-muted-foreground">
                 <div className="space-y-3">
                     <h2 id="tool-guide-heading" className="text-2xl font-extrabold tracking-tight text-foreground">
-                        About {toolName}
+                        {title}
                     </h2>
                     {content.intro.map((paragraph) => (
                         <p key={paragraph}>{paragraph}</p>

@@ -20,6 +20,7 @@ import {
     getFrameInfo,
     type ExamFileKind,
     type ExamFileSpec,
+    type ExamToolSetup,
     type FrameView,
 } from "@/lib/exam-photo"
 import { downloadBlob, loadImageElement } from "@/lib/image-tool-utils"
@@ -53,14 +54,21 @@ function checkCustom(values: Record<CustomField, string>): string | null {
     return null
 }
 
-export function ExamPhotoResizerTool() {
-    const [examId, setExamId] = useState(EXAM_PRESETS[0].id)
-    const [kind, setKind] = useState<ExamFileKind>("signature")
-    const [custom, setCustom] = useState<Record<CustomField, string>>({
-        width: "200",
-        height: "230",
-        minKb: "20",
-        maxKb: "50",
+const DEFAULT_SETUP: ExamToolSetup = { examId: EXAM_PRESETS[0].id, kind: "signature" }
+const DEFAULT_CUSTOM = { width: 200, height: 230, minKb: 20, maxKb: 50 }
+
+type ExamPhotoResizerToolProps = {
+    setup?: ExamToolSetup
+    /** Turn off when the page already has its own heading. */
+    showHeading?: boolean
+}
+
+export function ExamPhotoResizerTool({ setup = DEFAULT_SETUP, showHeading = true }: ExamPhotoResizerToolProps) {
+    const [examId, setExamId] = useState(setup.examId)
+    const [kind, setKind] = useState<ExamFileKind>(setup.kind)
+    const [custom, setCustom] = useState<Record<CustomField, string>>(() => {
+        const { width, height, minKb, maxKb } = setup.custom ?? DEFAULT_CUSTOM
+        return { width: String(width), height: String(height), minKb: String(minKb), maxKb: String(maxKb) }
     })
     // One picture per file type, so switching between photo and signature keeps both.
     const [pictures, setPictures] = useState<Partial<Record<ExamFileKind, Picture>>>({})
@@ -176,12 +184,18 @@ export function ExamPhotoResizerTool() {
 
     return (
         <div className="rounded-3xl border border-border/60 bg-card p-4 sm:p-6">
-            <h2 className="text-lg font-semibold tracking-tight sm:text-xl">Exam Photo &amp; Signature Resizer</h2>
-            <p className="mt-1 text-xs text-muted-foreground sm:text-sm">
-                Pick your exam and get a JPG with the right pixels and KB. Your files stay on your device.
-            </p>
+            {showHeading && (
+                <div className="mb-6">
+                    <h2 className="text-lg font-semibold tracking-tight sm:text-xl">
+                        Exam Photo &amp; Signature Resizer
+                    </h2>
+                    <p className="mt-1 text-xs text-muted-foreground sm:text-sm">
+                        Pick your exam and get a JPG with the right pixels and KB. Your files stay on your device.
+                    </p>
+                </div>
+            )}
 
-            <div className="mt-6 space-y-2" role="group" aria-label="Exam">
+            <div className="space-y-2" role="group" aria-label="Exam">
                 <p className="text-xs font-medium text-muted-foreground">Exam</p>
                 <div className="flex flex-wrap gap-2">
                     {[...EXAM_PRESETS, { id: CUSTOM_ID, name: "Custom size" }].map(({ id, name }) => (

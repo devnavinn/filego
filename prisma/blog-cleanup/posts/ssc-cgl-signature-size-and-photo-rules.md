@@ -34,7 +34,7 @@ The notice doesn't give pixels, so any exact pixel figure you read online is som
 
 1. Sign on plain white paper with a dark pen. Make the signature large and clear.
 2. Photograph it from straight above in daylight, without your shadow on the paper.
-3. Open the [Exam Photo & Signature Resizer](/tools/image-tools/exam-photo-signature-resizer) and choose **SSC**.
+3. Open the [SSC Signature Resizer](/exam-photo/ssc-signature-resizer).
 4. Add the picture, then drag and zoom until the signature fills most of the frame.
 5. If the paper looks grey, turn on **Make the paper white**.
 6. Check the result and download the JPG.
@@ -74,4 +74,4 @@ The notice allows it for PwD (VH) candidates, meaning those with a visual disabi
 **Do other SSC exams use the same size?**
 They may, but we've only checked the CGL 2026 notice. Read the one for your exam.
 
-Ready to make yours? [Resize your signature for SSC →](/tools/image-tools/exam-photo-signature-resizer)
+Ready to make yours? [Resize your signature for SSC →](/exam-photo/ssc-signature-resizer)

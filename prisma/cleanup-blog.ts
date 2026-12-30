@@ -15,6 +15,7 @@ import { neonConfig } from "@neondatabase/serverless";
 import type { BlogPost } from "@prisma/client";
 import ws from "ws";
 import { MERGED_BLOG_POSTS } from "@/lib/blog-redirects";
+import { EXAM_PHOTO_PAGES } from "@/lib/exam-photo-pages";
 import { PLAN_LIMITS } from "@/lib/plans";
 import { prisma } from "@/lib/prisma";
 import { toolCategories } from "@/lib/tools-data";
@@ -35,6 +36,7 @@ const toolPaths = new Map<string, string>(
 const OTHER_PAGES = new Set([
     "/", "/blog", "/pricing", "/image-squoosh", "/bulk-image-compressor", "/bulk-image-compressor/editor",
     "/pdf-forms", "/pdf-forms/mcq-quiz", ...toolCategories.map((c) => `/tools/${c.slug}`),
+    ...EXAM_PHOTO_PAGES.map((page) => `/exam-photo/${page.slug}`),
 ]);
 // Old short addresses used in posts, by the last part of the path.
 const OLD_TOOL_NAMES: Record<string, string> = {

@@ -5,6 +5,7 @@ import { BadgeCheck, ChevronRight, Lock, Sparkles, Zap } from "lucide-react"
 
 import { JsonLd } from "@/components/seo/json-ld"
 import { AdSlot } from "@/components/ads/ad-slot"
+import { ExamPhotoPageLinks } from "@/components/exam-photo-page-links"
 import { ToolCard } from "@/components/tool-card"
 import { ToolGuide } from "@/components/tools/tool-guide"
 import { ToolRenderer } from "@/components/tools/tool-renderer"
@@ -170,6 +171,8 @@ export default async function SingleToolPage({ params }: Props) {
             </div>
 
             {content && <ToolGuide toolName={toolItem.name} content={content} />}
+
+            {toolItem.slug === "exam-photo-signature-resizer" && <ExamPhotoPageLinks />}
 
             {/* Ads only run next to a written guide, never on a page that is just the tool. */}
             {content && <AdSlot placement="tool" className="px-4 pb-10 md:px-6" />}

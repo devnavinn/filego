@@ -20,6 +20,14 @@ export type ExamPreset = {
     note?: string
 }
 
+/** What the tool shows when a page opens it. */
+export type ExamToolSetup = {
+    /** A preset id, or "custom". */
+    examId: string
+    kind: ExamFileKind
+    custom?: Pick<ExamFileSpec, "width" | "height" | "minKb" | "maxKb">
+}
+
 export const FILE_KIND_LABELS: Record<ExamFileKind, string> = {
     photo: "Photo",
     signature: "Signature",
