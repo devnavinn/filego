@@ -15,14 +15,14 @@ export const imageToolsContent: Record<string, ToolContent> = {
             "Click Download image. The output keeps the original format.",
         ],
         tips: [
-            "Forms that ask for a size in KB as well as pixels usually need both steps: resize here first, then use the Image Compressor to reach the KB limit.",
+            "If a form asks for a size in KB as well as pixels, use the Exam Photo & Signature Resizer. It sets both in one step.",
             "Making a small image bigger won't add detail. For enlarging, the Image Upscaler sharpens edges for a better result.",
             "Turning the aspect lock off and forcing a different shape will stretch the picture. To change the shape without distortion, use the Image Cropper instead.",
         ],
         faqs: [
             {
                 q: "How do I resize a photo for a government or exam form?",
-                a: "Enter the exact width and height the form asks for (turn the aspect lock off if the ratio doesn't match), download the image, then compress it if the form also has a KB limit.",
+                a: "Use the Exam Photo & Signature Resizer. It has ready-made sizes for common exams, and a custom option for exact pixels and KB without stretching your photo.",
             },
             {
                 q: "Does resizing reduce quality?",
@@ -63,6 +63,46 @@ export const imageToolsContent: Record<string, ToolContent> = {
             {
                 q: "Is my image uploaded?",
                 a: "No. Cropping is done in your browser.",
+            },
+        ],
+    },
+
+    "exam-photo-signature-resizer": {
+        processing: "browser",
+        intro: [
+            "Online exam forms often reject a photo or signature because the file is a few KB too big, too small or the wrong shape. This tool sets the pixels, the KB range and the JPG format together, so you don't have to resize, crop and compress in three different places.",
+            "There are ready-made sizes for SSC, bank exams, NEET UG, JEE Main, UPSC and Railway (RRB). If your form isn't listed, choose Custom size and type the numbers from its instructions.",
+        ],
+        howToTitle: "How to resize a photo and signature for an exam form",
+        steps: [
+            "Choose your exam, then the file you need, such as photo or signature.",
+            "Compare the size shown with the instructions on your form. Use Custom size if they differ.",
+            "Add your picture. Drag it into position, and zoom or rotate it if needed.",
+            "For a signature photographed on paper, turn on Make the paper white.",
+            "Check the result and download the JPG.",
+        ],
+        tips: [
+            "Sign with a dark pen on plain white paper, and take the picture from straight above in daylight. Crop close, so the signature fills most of the frame.",
+            "SSC no longer asks for a photo file. The 2026 CGL notice says the form takes your photo live with the camera, so you only prepare the signature.",
+            "Need a white background? Use the Background Remover first, choose white, then bring that photo here.",
+            "The SSC and bank sizes come from official documents linked in the tool. The others come from exam guides, so check them against your notice.",
+        ],
+        faqs: [
+            {
+                q: "What is the signature size for SSC CGL 2026?",
+                a: "The notice asks for a JPG of 10 to 20 KB, about 6.0 cm wide and 2.0 cm high. A later page of the same notice says 4.0 cm x 2.0 cm, so follow what the form shows. SSC doesn't give a size in pixels; we use 472 x 157, which is 6 cm x 2 cm at 200 DPI.",
+            },
+            {
+                q: "What photo and signature size do bank exam forms use?",
+                a: "Commonly 200 x 230 pixels and 20 to 50 KB for the photo, and 140 x 60 pixels and 10 to 20 KB for the signature. Many forms also ask for a 240 x 240 thumb impression and an 800 x 400 handwritten declaration.",
+            },
+            {
+                q: "How can the file reach the minimum KB if my signature is tiny?",
+                a: "The tool saves at the highest quality first. If the file is still too small, it adds blank data inside the JPG. The picture doesn't change, and the file still opens normally.",
+            },
+            {
+                q: "Will the form definitely accept my file?",
+                a: "We can't promise that. The tool gets the pixels, KB and format right, but exam bodies also check that the face or signature is clear, and they can change their rules. Always read the latest notice.",
             },
         ],
     },

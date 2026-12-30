@@ -114,9 +114,14 @@
         "shortDescription": "Crop images for banners, thumbnails, and product photos."
       },
       {
+        "name": "Exam Photo & Signature Resizer",
+        "slug": "exam-photo-signature-resizer",
+        "shortDescription": "Resize a photo and signature to the pixels and KB your exam form needs."
+      },
+      {
         "name": "Background Remover",
         "slug": "background-remover",
-        "shortDescription": "Remove image backgrounds for clean transparent results."
+        "shortDescription": "Remove the background from a photo and get a transparent PNG."
       },
       {
         "name": "PNG to JPG",
