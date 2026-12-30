@@ -94,6 +94,7 @@ export const toolCategories: ToolCategory[] = [
             createTool("Image Resizer", "Resize images to exact dimensions quickly."),
             createTool("Image Cropper", "Crop images for banners, thumbnails, and product photos."),
             createTool("Exam Photo & Signature Resizer", "Resize a photo and signature to the pixels and KB your exam form needs."),
+            createTool("Photo & Signature Joiner", "Join your photo and signature into one JPG at the size your form needs."),
             createTool("Background Remover", "Remove the background from a photo and get a transparent PNG."),
             createTool("PNG to JPG", "Convert PNG images into JPG format."),
             createTool("JPG to PNG", "Convert JPG images into PNG format."),

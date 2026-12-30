@@ -186,6 +186,54 @@ export function drawFrame(canvas: HTMLCanvasElement, img: HTMLImageElement, view
     if (whiten) whitenPaper(ctx, width, height)
 }
 
+export type JoinLayout = "below" | "beside"
+type Box = { x: number; y: number; width: number; height: number }
+
+/**
+ * Where the photo and signature go in a joined image.
+ * `share` is the part of the image the signature takes, from 0 to 1.
+ */
+export function getJoinBoxes(layout: JoinLayout, width: number, height: number, share: number) {
+    const total = layout === "below" ? height : width
+    const gap = Math.max(2, Math.round(total * 0.015))
+    const signatureSide = Math.max(1, Math.round((total - gap) * share))
+    const photoSide = Math.max(1, total - gap - signatureSide)
+    const photo: Box = { x: 0, y: 0, width, height }
+    const signature: Box = { x: 0, y: 0, width, height }
+    if (layout === "below") {
+        photo.height = photoSide
+        signature.height = signatureSide
+        signature.y = photoSide + gap
+    } else {
+        photo.width = photoSide
+        signature.width = signatureSide
+        signature.x = photoSide + gap
+    }
+    return { photo, signature }
+}
+
+type FramedPicture = { img: HTMLImageElement; view: FrameView; whiten: boolean }
+
+/** Draws framed pictures into their boxes on one white image. */
+export function joinPictures(width: number, height: number, parts: { box: Box; picture: FramedPicture }[]) {
+    const canvas = document.createElement("canvas")
+    canvas.width = width
+    canvas.height = height
+    const ctx = canvas.getContext("2d")
+    if (!ctx) throw new Error("Canvas is not supported in this browser.")
+    ctx.fillStyle = "#ffffff"
+    ctx.fillRect(0, 0, width, height)
+
+    for (const { box, picture } of parts) {
+        const part = document.createElement("canvas")
+        part.width = box.width
+        part.height = box.height
+        drawFrame(part, picture.img, clampView(picture.img, box.width, box.height, picture.view), picture.whiten)
+        ctx.drawImage(part, box.x, box.y)
+    }
+    return canvas
+}
+
 /** Turns grey or yellowish paper white and makes the ink darker. */
 function whitenPaper(ctx: CanvasRenderingContext2D, width: number, height: number) {
     const image = ctx.getImageData(0, 0, width, height)

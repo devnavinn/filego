@@ -107,6 +107,46 @@ export const imageToolsContent: Record<string, ToolContent> = {
         ],
     },
 
+    "photo-signature-joiner": {
+        processing: "browser",
+        intro: [
+            "Some application forms have only one upload box and want your photo and signature together in a single image. This tool joins them for you, with the signature below the photo or beside it, and saves one JPG inside the KB limit you set.",
+            "You position each picture separately, so you don't need to line them up in Paint or a photo editor first. If your form has two upload boxes, use the Exam Photo & Signature Resizer instead.",
+        ],
+        howToTitle: "How to join a photo and signature in one image",
+        steps: [
+            "Choose whether the signature goes below the photo or beside it.",
+            "Type the width, height and KB limits from your form. If it doesn't give any, keep ours.",
+            "Add your photo, then drag and zoom until your face fills the frame.",
+            "Add your signature, and turn on Make the paper white if the paper looks grey.",
+            "Use Signature space to give the signature more or less room, then download the JPG.",
+        ],
+        tips: [
+            "The width and height are for the whole joined image, not for each part.",
+            "Below is the more common layout. Use Beside only if your form shows it that way.",
+            "Joining two pictures leaves fewer KB for each one. If your face looks blurred at a low limit, reduce the pixels a little.",
+            "Upload the joined image only where the form asks for one. A form with separate boxes may reject it.",
+        ],
+        faqs: [
+            {
+                q: "What size should the joined image be?",
+                a: "Use the size in your form's instructions. There's no single standard. We start at 350 x 570 pixels, which leaves room for a passport-shaped photo with a signature below it.",
+            },
+            {
+                q: "Can I add my name and the date under the photo?",
+                a: "Not with this tool yet. If your form needs them, write your name and the date on the same paper as your signature, if the instructions allow it.",
+            },
+            {
+                q: "Can I get a PDF instead of a JPG?",
+                a: "Download the JPG here, then open it in the JPG to PDF tool.",
+            },
+            {
+                q: "Are my photo and signature uploaded?",
+                a: "No. Both are joined in your browser and stay on your device.",
+            },
+        ],
+    },
+
     "background-remover": {
         processing: "browser",
         intro: [

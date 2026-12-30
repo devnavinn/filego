@@ -27,9 +27,10 @@ const RELATED: Record<string, string[]> = {
     // Images
     "image-compressor": ["image-resizer", "exam-photo-signature-resizer", "image-cropper", "png-to-jpg", "pdf-compress", "webp-to-jpg"],
     "image-resizer": ["exam-photo-signature-resizer", "image-cropper", "image-compressor", "image-upscaler-ai", "background-remover", "png-to-jpg"],
-    "image-cropper": ["image-resizer", "background-remover", "exam-photo-signature-resizer", "image-compressor", "jpg-to-pdf", "image-watermark"],
-    "exam-photo-signature-resizer": ["background-remover", "pdf-compress", "jpg-to-pdf", "image-cropper", "image-compressor", "heic-to-jpg"],
-    "background-remover": ["exam-photo-signature-resizer", "ai-photo-editor", "image-cropper", "image-resizer", "png-to-jpg", "image-upscaler-ai"],
+    "image-cropper": ["image-resizer", "background-remover", "exam-photo-signature-resizer", "photo-signature-joiner", "image-compressor", "jpg-to-pdf"],
+    "exam-photo-signature-resizer": ["photo-signature-joiner", "background-remover", "pdf-compress", "jpg-to-pdf", "image-cropper", "image-compressor", "heic-to-jpg"],
+    "photo-signature-joiner": ["exam-photo-signature-resizer", "background-remover", "jpg-to-pdf", "image-cropper", "image-compressor", "pdf-compress"],
+    "background-remover": ["exam-photo-signature-resizer", "photo-signature-joiner", "ai-photo-editor", "image-cropper", "image-resizer", "png-to-jpg", "image-upscaler-ai"],
     "png-to-jpg": ["jpg-to-png", "image-compressor", "webp-to-jpg", "image-resizer", "jpg-to-pdf", "background-remover"],
     "jpg-to-png": ["png-to-jpg", "background-remover", "jpg-to-pdf", "image-compressor", "webp-to-png", "image-resizer"],
     "webp-to-jpg": ["webp-to-png", "image-compressor", "png-to-jpg", "jpg-to-pdf", "image-resizer", "heic-to-jpg"],

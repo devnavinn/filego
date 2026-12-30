@@ -49,6 +49,7 @@ import {
 } from "@/components/tools/image-format-converter"
 import { ImageResizerTool } from "@/components/tools/image-resizer-tool"
 import { ExamPhotoResizerTool } from "@/components/tools/exam-photo-resizer-tool"
+import { PhotoSignatureJoinerTool } from "@/components/tools/photo-signature-joiner-tool"
 import { ImageCropperTool } from "@/components/tools/image-cropper-tool"
 import { ImageWatermarkTool } from "@/components/tools/image-watermark-tool"
 import { ImageMetadataViewerTool } from "@/components/tools/image-metadata-viewer-tool"
@@ -145,6 +146,7 @@ export const toolComponentMap = {
     "image-resizer": ImageResizerTool,
     "image-cropper": ImageCropperTool,
     "exam-photo-signature-resizer": ExamPhotoResizerTool,
+    "photo-signature-joiner": PhotoSignatureJoinerTool,
     "png-to-jpg": PngToJpgTool,
     "jpg-to-png": JpgToPngTool,
     "webp-to-jpg": WebpToJpgTool,

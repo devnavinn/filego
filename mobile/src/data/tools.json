@@ -119,6 +119,11 @@
         "shortDescription": "Resize a photo and signature to the pixels and KB your exam form needs."
       },
       {
+        "name": "Photo & Signature Joiner",
+        "slug": "photo-signature-joiner",
+        "shortDescription": "Join your photo and signature into one JPG at the size your form needs."
+      },
+      {
         "name": "Background Remover",
         "slug": "background-remover",
         "shortDescription": "Remove the background from a photo and get a transparent PNG."
