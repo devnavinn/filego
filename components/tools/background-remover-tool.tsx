@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
-import { Download, ImageOff, Loader2, WandSparkles } from "lucide-react"
+import { Check, Download, ImageOff, Loader2, Pipette, WandSparkles } from "lucide-react"
 
 import { CHECKERBOARD_STYLE, ImageDropzone } from "@/components/tools/image-dropzone"
 import { ToolSegmentedControl } from "@/components/tools/tool-segmented-control"
@@ -16,14 +16,42 @@ import {
     type WorkerResponse,
 } from "@/lib/background-removal"
 import { canvasToBlob, downloadBlob, loadImageElement, replaceExtension } from "@/lib/image-tool-utils"
+import { cn } from "@/lib/utils"
 
 type Status = { label: string; percent?: number }
-type Backdrop = "transparent" | "white" | "color"
 type Result = { canvas: HTMLCanvasElement; url: string }
 
 const MODEL_NOTES: Record<BackgroundModel, string> = {
     light: "Best for people, and the lighter choice for phones. One-time download of about 60 MB.",
     detailed: "Best for products and objects. Needs a computer with 8 GB of memory or more. One-time download of about 115 MB.",
+}
+
+const PRESET_COLORS = [
+    { name: "White", value: "#ffffff" },
+    { name: "Light grey", value: "#e5e7eb" },
+    { name: "Dark grey", value: "#4b5563" },
+    { name: "Black", value: "#000000" },
+    { name: "Cream", value: "#f5ebdc" },
+    { name: "Light blue", value: "#bfdbfe" },
+    { name: "Blue", value: "#2563eb" },
+    { name: "Navy", value: "#1e3a5f" },
+    { name: "Teal", value: "#14b8a6" },
+    { name: "Green", value: "#22c55e" },
+    { name: "Yellow", value: "#facc15" },
+    { name: "Orange", value: "#f97316" },
+    { name: "Red", value: "#dc2626" },
+    { name: "Pink", value: "#f9a8d4" },
+    { name: "Purple", value: "#8b5cf6" },
+]
+
+const SWATCH_CLASS =
+    "relative flex size-9 cursor-pointer items-center justify-center overflow-hidden rounded-full border border-foreground/20 transition-transform hover:scale-110 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none"
+const SELECTED_CLASS = "ring-2 ring-primary ring-offset-2 ring-offset-background"
+
+/** Black or white, whichever is easier to see on the colour. */
+function contrastColor(hex: string) {
+    const [r, g, b] = [1, 3, 5].map((start) => parseInt(hex.slice(start, start + 2), 16))
+    return r * 0.299 + g * 0.587 + b * 0.114 > 150 ? "#000000" : "#ffffff"
 }
 
 const ERRORS = {
@@ -38,8 +66,9 @@ export function BackgroundRemoverTool() {
     const [status, setStatus] = useState<Status | null>(null)
     const [error, setError] = useState<string | null>(null)
     const [result, setResult] = useState<Result | null>(null)
-    const [backdrop, setBackdrop] = useState<Backdrop>("transparent")
-    const [color, setColor] = useState("#2f80ed")
+    // null keeps the background transparent.
+    const [backdrop, setBackdrop] = useState<string | null>(null)
+    const isCustom = backdrop !== null && !PRESET_COLORS.some(({ value }) => value === backdrop)
 
     const workerRef = useRef<{ worker: Worker; model: BackgroundModel } | null>(null)
     const jobRef = useRef(0)
@@ -129,10 +158,10 @@ export function BackgroundRemoverTool() {
     async function handleDownload() {
         if (!file || !result) return
         try {
-            if (backdrop === "transparent") {
+            if (backdrop === null) {
                 downloadBlob(await canvasToBlob(result.canvas, "image/png"), replaceExtension(file.name, "no-bg.png"))
             } else {
-                const filled = withBackground(result.canvas, backdrop === "white" ? "#ffffff" : color)
+                const filled = withBackground(result.canvas, backdrop)
                 downloadBlob(await canvasToBlob(filled, "image/jpeg", 0.95), replaceExtension(file.name, "new-bg.jpg"))
             }
         } catch (err) {
@@ -206,47 +235,77 @@ export function BackgroundRemoverTool() {
                     {result ? (
                         <div className="space-y-4 rounded-2xl border border-border/60 bg-muted/30 p-4">
                             <div className="relative flex justify-center overflow-hidden rounded-xl border border-border/60 bg-background">
-                                {backdrop === "transparent" && <div className="absolute inset-0" style={CHECKERBOARD_STYLE} />}
+                                {backdrop === null && <div className="absolute inset-0" style={CHECKERBOARD_STYLE} />}
                                 {/* eslint-disable-next-line @next/next/no-img-element */}
                                 <img
                                     src={result.url}
                                     alt="Photo with the background removed"
                                     className="relative max-h-96 max-w-full object-contain"
-                                    style={
-                                        backdrop === "transparent"
-                                            ? undefined
-                                            : { backgroundColor: backdrop === "white" ? "#ffffff" : color }
-                                    }
+                                    style={backdrop === null ? undefined : { backgroundColor: backdrop }}
                                 />
                             </div>
 
-                            <div className="space-y-1.5">
+                            <div className="space-y-2.5">
                                 <p className="text-xs font-medium text-muted-foreground">New background</p>
-                                <div className="flex flex-wrap items-center gap-2">
-                                    <ToolSegmentedControl
-                                        value={backdrop}
-                                        onChange={setBackdrop}
-                                        options={[
-                                            { value: "transparent", label: "Transparent" },
-                                            { value: "white", label: "White" },
-                                            { value: "color", label: "Colour" },
-                                        ]}
-                                    />
-                                    {backdrop === "color" && (
+                                <div role="group" aria-label="New background" className="flex flex-wrap gap-2.5">
+                                    <button
+                                        type="button"
+                                        title="Transparent"
+                                        aria-label="Transparent"
+                                        aria-pressed={backdrop === null}
+                                        onClick={() => setBackdrop(null)}
+                                        className={cn(SWATCH_CLASS, backdrop === null && SELECTED_CLASS)}
+                                    >
+                                        <span className="absolute inset-0" style={CHECKERBOARD_STYLE} />
+                                        {backdrop === null && <Check className="relative size-4 text-foreground" />}
+                                    </button>
+                                    {PRESET_COLORS.map(({ name, value }) => (
+                                        <button
+                                            key={value}
+                                            type="button"
+                                            title={name}
+                                            aria-label={name}
+                                            aria-pressed={backdrop === value}
+                                            onClick={() => setBackdrop(value)}
+                                            className={cn(SWATCH_CLASS, backdrop === value && SELECTED_CLASS)}
+                                            style={{ backgroundColor: value }}
+                                        >
+                                            {backdrop === value && (
+                                                <Check className="size-4" style={{ color: contrastColor(value) }} />
+                                            )}
+                                        </button>
+                                    ))}
+                                    <label
+                                        title="Custom colour"
+                                        className={cn(
+                                            SWATCH_CLASS,
+                                            "focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2",
+                                            isCustom && SELECTED_CLASS
+                                        )}
+                                        style={{
+                                            background: isCustom
+                                                ? backdrop
+                                                : "conic-gradient(#ef4444, #eab308, #22c55e, #06b6d4, #3b82f6, #d946ef, #ef4444)",
+                                        }}
+                                    >
+                                        <Pipette
+                                            className="size-4"
+                                            style={{ color: isCustom ? contrastColor(backdrop) : "#ffffff" }}
+                                        />
                                         <input
                                             type="color"
-                                            aria-label="Background colour"
-                                            value={color}
-                                            onChange={(e) => setColor(e.target.value)}
-                                            className="h-9 w-12 cursor-pointer rounded-lg border border-border/60 bg-background p-1"
+                                            aria-label="Custom colour"
+                                            value={backdrop ?? "#2f80ed"}
+                                            onChange={(e) => setBackdrop(e.target.value)}
+                                            className="absolute inset-0 size-full cursor-pointer opacity-0"
                                         />
-                                    )}
+                                    </label>
                                 </div>
                             </div>
 
                             <Button type="button" className="w-full rounded-full" onClick={handleDownload}>
                                 <Download />
-                                Download {backdrop === "transparent" ? "PNG" : "JPG"}
+                                Download {backdrop === null ? "PNG" : "JPG"}
                             </Button>
                             <p className="text-xs text-muted-foreground">
                                 {result.canvas.width} x {result.canvas.height} px

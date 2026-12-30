@@ -78,7 +78,7 @@ export const imageToolsContent: Record<string, ToolContent> = {
             "Add a PNG, JPG or WebP photo.",
             "Choose Standard for people or when you're on a phone, or Detailed for products and objects on a computer.",
             "Select Remove background and wait. It usually takes several seconds on a computer and longer on a phone.",
-            "Keep the transparent background, or choose white or a colour.",
+            "Keep the transparent background, pick one of the ready-made colours, or choose your own.",
             "Download the PNG or JPG.",
         ],
         tips: [
