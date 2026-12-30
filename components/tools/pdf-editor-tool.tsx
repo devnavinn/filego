@@ -375,7 +375,7 @@ export function PdfEditorTool() {
     if (!file) {
         return (
             <div className="rounded-3xl border border-border/60 bg-card p-4 sm:p-6">
-                <h2 className="text-lg font-semibold tracking-tight sm:text-xl">Edit PDF</h2>
+                <h1 className="text-xl font-bold tracking-tight sm:text-2xl">Edit PDF Online</h1>
                 <p className="mt-1 text-xs text-muted-foreground sm:text-sm">
                     Edit existing text, add new text, images, shapes, and drawings to any PDF, then manage pages
                     and export.

@@ -79,7 +79,7 @@ export function VideoThumbnailGeneratorTool() {
 
     return (
         <div className="rounded-3xl border border-border/60 bg-card p-4 sm:p-6">
-            <h2 className="text-lg font-semibold tracking-tight sm:text-xl">Thumbnail Generator</h2>
+            <h1 className="text-xl font-bold tracking-tight sm:text-2xl">Video Thumbnail Generator</h1>
             <p className="mt-1 text-xs text-muted-foreground sm:text-sm">
                 Capture a frame from any point in your video as a downloadable image.
             </p>

@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
-import { BadgeCheck, ChevronRight, Lock, Sparkles, Zap } from "lucide-react"
+import { BadgeCheck, ChevronRight, Lock, Sparkles, UserRound, Zap } from "lucide-react"
 
 import { JsonLd } from "@/components/seo/json-ld"
 import { AdSlot } from "@/components/ads/ad-slot"
@@ -9,7 +9,9 @@ import { ExamPhotoPageLinks } from "@/components/exam-photo-page-links"
 import { ToolCard } from "@/components/tool-card"
 import { ToolGuide } from "@/components/tools/tool-guide"
 import { ToolRenderer } from "@/components/tools/tool-renderer"
+import { getRelatedTools, getToolBlogGuide } from "@/lib/related-tools"
 import { getToolContent } from "@/lib/tool-content"
+import type { ToolProcessing } from "@/lib/tool-content/types"
 import { getToolSeo } from "@/lib/tool-seo"
 import { categoryIconMap, getToolBySlugs, NOINDEX_TOOL_SLUGS, toolCategories } from "@/lib/tools-data"
 import { cn } from "@/lib/utils"
@@ -19,6 +21,27 @@ type Props = {
 }
 
 const SITE_URL = "https://www.filego.in"
+
+/** Short facts beside the breadcrumb. They must be true for the tool on the page. */
+function getBadges(toolSlug: string, processing: ToolProcessing | undefined) {
+    if (toolSlug === "ai-photo-editor") {
+        return [
+            { icon: Sparkles, label: "Uses Google Gemini" },
+            { icon: UserRound, label: "Needs Pro or credits" },
+        ]
+    }
+    if (processing === "ai") {
+        return [
+            { icon: Sparkles, label: "Uses Google Gemini" },
+            { icon: UserRound, label: "Free account needed" },
+        ]
+    }
+    return [
+        { icon: BadgeCheck, label: "Free" },
+        ...(processing === "browser" ? [{ icon: Lock, label: "Files stay on your device" }] : []),
+        { icon: Zap, label: "No sign-up" },
+    ]
+}
 
 export async function generateStaticParams() {
     return toolCategories.flatMap((category) =>
@@ -86,7 +109,8 @@ export default async function SingleToolPage({ params }: Props) {
 
     const { category: toolCategory, tool: toolItem } = data
     const content = getToolContent(toolItem.slug)
-    const relatedTools = toolCategory.tools.filter((item) => item.slug !== toolItem.slug).slice(0, 6)
+    const relatedTools = getRelatedTools(toolItem.slug)
+    const blogGuide = getToolBlogGuide(toolItem.slug)
 
     const CategoryIcon = categoryIconMap[toolCategory.slug] ?? Sparkles
     const toolUrl = `${SITE_URL}/tools/${toolCategory.slug}/${toolItem.slug}`
@@ -143,11 +167,7 @@ export default async function SingleToolPage({ params }: Props) {
                         </nav>
 
                         <ul className="flex flex-wrap gap-1.5 text-[11px] font-medium text-muted-foreground">
-                            {[
-                                { icon: BadgeCheck, label: "Free" },
-                                { icon: Lock, label: "Private" },
-                                { icon: Zap, label: "No sign-up" },
-                            ].map((item) => (
+                            {getBadges(toolItem.slug, content?.processing).map((item) => (
                                 <li
                                     key={item.label}
                                     className="inline-flex items-center gap-1 rounded-full border border-border/70 bg-background/70 px-2.5 py-1 backdrop-blur"
@@ -183,29 +203,38 @@ export default async function SingleToolPage({ params }: Props) {
                         <div className="flex items-end justify-between gap-4">
                             <div>
                                 <p className="text-sm font-semibold text-primary">Keep going</p>
-                                <h2 className="mt-1 text-2xl font-extrabold tracking-tight">
-                                    More {toolCategory.title.toLowerCase()}
-                                </h2>
+                                <h2 className="mt-1 text-2xl font-extrabold tracking-tight">Related tools</h2>
                             </div>
                             <Link
                                 href={`/tools/${toolCategory.slug}`}
                                 className="shrink-0 text-sm font-semibold text-primary hover:text-primary/80"
                             >
-                                View all {toolCategory.tools.length}
+                                All {toolCategory.title}
                             </Link>
                         </div>
                         <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                            {relatedTools.map((item) => (
+                            {relatedTools.map(({ category: relatedCategory, tool: item }) => (
                                 <ToolCard
                                     key={item.slug}
-                                    href={`/tools/${toolCategory.slug}/${item.slug}`}
+                                    href={`/tools/${relatedCategory.slug}/${item.slug}`}
                                     name={item.name}
                                     description={item.shortDescription}
-                                    categorySlug={toolCategory.slug}
-                                    accent={toolCategory.accent}
+                                    categorySlug={relatedCategory.slug}
+                                    accent={relatedCategory.accent}
                                 />
                             ))}
                         </div>
+                        {blogGuide && (
+                            <p className="mt-6 text-sm text-muted-foreground">
+                                Read the guide:{" "}
+                                <Link
+                                    href={`/blog/${blogGuide.slug}`}
+                                    className="font-semibold text-primary hover:underline"
+                                >
+                                    {blogGuide.title}
+                                </Link>
+                            </p>
+                        )}
                     </div>
                 </section>
             )}

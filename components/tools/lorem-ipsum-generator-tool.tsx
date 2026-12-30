@@ -117,7 +117,7 @@ export function LoremIpsumGeneratorTool() {
 
     return (
         <div className="rounded-3xl border border-border/60 bg-card p-4 sm:p-6">
-            <h2 className="text-lg font-semibold tracking-tight sm:text-xl">Lorem Ipsum Generator</h2>
+            <h1 className="text-xl font-bold tracking-tight sm:text-2xl">Lorem Ipsum Generator</h1>
             <p className="mt-1 text-xs text-muted-foreground sm:text-sm">
                 Generate placeholder text for mockups, layouts, and designs — in your browser.
             </p>

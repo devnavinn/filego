@@ -35,7 +35,7 @@ export function MarkdownToHtmlTool() {
 
     return (
         <div className="rounded-3xl border border-border/60 bg-card p-4 sm:p-6">
-            <h2 className="text-lg font-semibold tracking-tight sm:text-xl">Markdown to HTML</h2>
+            <h1 className="text-xl font-bold tracking-tight sm:text-2xl">Markdown to HTML Converter</h1>
             <p className="mt-1 text-xs text-muted-foreground sm:text-sm">
                 Convert Markdown into HTML with a live preview, right in your browser.
             </p>

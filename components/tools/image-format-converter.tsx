@@ -108,7 +108,7 @@ export function ImageFormatConverterCore({
 
     return (
         <div className="rounded-3xl border border-border/60 bg-card p-4 sm:p-6">
-            <h2 className="text-lg font-semibold tracking-tight sm:text-xl">{title}</h2>
+            <h1 className="text-xl font-bold tracking-tight sm:text-2xl">{title}</h1>
             <p className="mt-1 text-xs text-muted-foreground sm:text-sm">{description}</p>
 
             <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-2">
@@ -219,7 +219,7 @@ export function ImageFormatConverterCore({
 export function PngToJpgTool() {
     return (
         <ImageFormatConverterCore
-            title="PNG to JPG"
+            title="PNG to JPG Converter"
             description="Convert PNG images into JPG format, flattening transparency onto a background color."
             accept="image/png"
             hint="PNG images"
@@ -233,7 +233,7 @@ export function PngToJpgTool() {
 export function JpgToPngTool() {
     return (
         <ImageFormatConverterCore
-            title="JPG to PNG"
+            title="JPG to PNG Converter"
             description="Convert JPG images into lossless PNG format."
             accept="image/jpeg"
             hint="JPG or JPEG images"
@@ -247,7 +247,7 @@ export function JpgToPngTool() {
 export function WebpToJpgTool() {
     return (
         <ImageFormatConverterCore
-            title="WEBP to JPG"
+            title="WebP to JPG Converter"
             description="Convert WEBP images into widely supported JPG format."
             accept="image/webp"
             hint="WEBP images"
@@ -261,7 +261,7 @@ export function WebpToJpgTool() {
 export function WebpToPngTool() {
     return (
         <ImageFormatConverterCore
-            title="WEBP to PNG"
+            title="WebP to PNG Converter"
             description="Convert WEBP images into lossless PNG format."
             accept="image/webp"
             hint="WEBP images"
@@ -275,7 +275,7 @@ export function WebpToPngTool() {
 export function SvgToPngTool() {
     return (
         <ImageFormatConverterCore
-            title="SVG to PNG"
+            title="SVG to PNG Converter"
             description="Rasterize SVG graphics into PNG images at the size you choose."
             accept="image/svg+xml,.svg"
             hint="SVG files"

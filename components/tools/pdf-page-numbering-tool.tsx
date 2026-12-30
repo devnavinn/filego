@@ -91,7 +91,7 @@ export function PdfPageNumberingTool() {
 
     return (
         <div className="rounded-3xl border border-border/60 bg-card p-4 sm:p-6">
-            <h2 className="text-lg font-semibold tracking-tight sm:text-xl">PDF Page Numbering</h2>
+            <h1 className="text-xl font-bold tracking-tight sm:text-2xl">Add Page Numbers to PDF</h1>
             <p className="mt-1 text-xs text-muted-foreground sm:text-sm">
                 Add page numbers to every page of your PDF, positioned where you like.
             </p>

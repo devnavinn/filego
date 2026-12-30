@@ -621,7 +621,7 @@ export function AiPhotoEditorTool() {
 function Header() {
     return (
         <>
-            <h2 className="text-lg font-semibold tracking-tight sm:text-xl">AI Photo Editor</h2>
+            <h1 className="text-xl font-bold tracking-tight sm:text-2xl">AI Photo Editor</h1>
             <p className="mt-1 text-xs text-muted-foreground sm:text-sm">
                 Edit photos by describing what you want: remove people or objects, change the background, fix lighting,
                 or create a professional headshot. Brush over an area to change just that part.

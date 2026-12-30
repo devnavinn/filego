@@ -10,6 +10,15 @@ type Props = {
 const MCQ_SLUG = "mcq-quiz";
 const UPLOAD_SLUG = "upload";
 
+function PageHeading({ title, description }: { title: string; description: string }) {
+    return (
+        <header className="mb-6">
+            <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">{title}</h1>
+            <p className="mt-2 max-w-3xl text-sm leading-6 text-muted-foreground sm:text-base">{description}</p>
+        </header>
+    );
+}
+
 export async function generateStaticParams() {
     return [
         ...FORM_TEMPLATES.map((template) => ({ slug: template.id })),
@@ -64,6 +73,10 @@ export default async function PdfFormTemplatePage({ params }: Props) {
     if (slug === UPLOAD_SLUG) {
         return (
             <main className="mx-auto w-full max-w-6xl px-4 py-8 md:px-6 md:py-10">
+                <PageHeading
+                    title="Fill In a PDF Form Online"
+                    description="Type into the fields of a PDF you already have, or add your own text fields and checkboxes."
+                />
                 <PdfFormsTool initialMode="upload" />
             </main>
         );
@@ -74,6 +87,7 @@ export default async function PdfFormTemplatePage({ params }: Props) {
 
     return (
         <main className="mx-auto w-full max-w-6xl px-4 py-8 md:px-6 md:py-10">
+            <PageHeading title={`${template.name} Template`} description={template.description} />
             <PdfFormsTool initialTemplateId={template.id} />
         </main>
     );

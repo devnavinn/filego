@@ -63,7 +63,7 @@ export function JwtDecoderTool() {
 
     return (
         <div className="rounded-3xl border border-border/60 bg-card p-6">
-            <h2 className="text-2xl font-semibold tracking-tight">JWT Decoder</h2>
+            <h1 className="text-xl font-bold tracking-tight sm:text-2xl">JWT Decoder</h1>
             <p className="mt-2 text-muted-foreground">
                 Paste a JWT to see its header, payload and expiry. Decoding happens in your browser; the signature is
                 not verified.

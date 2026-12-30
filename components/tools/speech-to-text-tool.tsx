@@ -131,7 +131,7 @@ export function SpeechToTextTool() {
 
     return (
         <div className="rounded-3xl border border-border/60 bg-card p-4 sm:p-6">
-            <h2 className="text-lg font-semibold tracking-tight sm:text-xl">Speech to Text</h2>
+            <h1 className="text-xl font-bold tracking-tight sm:text-2xl">Transcribe Audio to Text</h1>
             <p className="mt-1 text-xs text-muted-foreground sm:text-sm">
                 Upload an audio recording and get an AI transcript — voice memos, lectures, interviews, and podcasts.
             </p>

@@ -186,9 +186,9 @@ export function ExamPhotoResizerTool({ setup = DEFAULT_SETUP, showHeading = true
         <div className="rounded-3xl border border-border/60 bg-card p-4 sm:p-6">
             {showHeading && (
                 <div className="mb-6">
-                    <h2 className="text-lg font-semibold tracking-tight sm:text-xl">
+                    <h1 className="text-xl font-bold tracking-tight sm:text-2xl">
                         Exam Photo &amp; Signature Resizer
-                    </h2>
+                    </h1>
                     <p className="mt-1 text-xs text-muted-foreground sm:text-sm">
                         Pick your exam and get a JPG with the right pixels and KB. Your files stay on your device.
                     </p>

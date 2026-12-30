@@ -116,7 +116,7 @@ export function YouTubeSummarizerTool() {
 
     return (
         <div className="rounded-3xl border border-border/60 bg-card p-4 sm:p-6">
-            <h2 className="text-lg font-semibold tracking-tight sm:text-xl">YouTube Video Summarizer</h2>
+            <h1 className="text-xl font-bold tracking-tight sm:text-2xl">YouTube Video Summarizer</h1>
             <p className="mt-1 text-xs text-muted-foreground sm:text-sm">
                 Paste a YouTube link and get a summary, key points, and clickable chapters, in English, Hindi, or 35+
                 other languages.

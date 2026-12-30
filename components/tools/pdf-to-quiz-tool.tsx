@@ -255,7 +255,7 @@ export function PdfToQuizTool() {
 
     return (
         <div className="rounded-3xl border border-border/60 bg-card p-4 sm:p-6">
-            <h2 className="text-lg font-semibold tracking-tight sm:text-xl">PDF to Quiz & Flashcards</h2>
+            <h1 className="text-xl font-bold tracking-tight sm:text-2xl">PDF to Quiz and Flashcards</h1>
             <p className="mt-1 text-xs text-muted-foreground sm:text-sm">
                 Turn notes, textbook chapters, and slides into a practice quiz with answers and explanations, plus
                 flashcards you can study here or export to Anki and Quizlet.

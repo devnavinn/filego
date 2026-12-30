@@ -68,7 +68,7 @@ export function CsvToExcelTool() {
 
     return (
         <div className="rounded-3xl border border-border/60 bg-card p-4 sm:p-6">
-            <h2 className="text-lg font-semibold tracking-tight sm:text-xl">CSV to Excel</h2>
+            <h1 className="text-xl font-bold tracking-tight sm:text-2xl">CSV to Excel Converter</h1>
             <p className="mt-1 text-xs text-muted-foreground sm:text-sm">
                 Convert a CSV file into an Excel workbook, right in your browser.
             </p>

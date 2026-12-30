@@ -165,7 +165,7 @@ export function DocumentTranslatorTool() {
 
     return (
         <div className="rounded-3xl border border-border/60 bg-card p-4 sm:p-6">
-            <h2 className="text-lg font-semibold tracking-tight sm:text-xl">AI Document Translator</h2>
+            <h1 className="text-xl font-bold tracking-tight sm:text-2xl">AI Document Translator</h1>
             <p className="mt-1 text-xs text-muted-foreground sm:text-sm">
                 Translate a PDF, DOCX, or TXT file into 35+ languages, including Hindi, Tamil, Bengali and more.
                 Download the result as Word, PDF, or text.
