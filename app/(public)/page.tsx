@@ -247,7 +247,7 @@ export default function HomePage() {
       <JsonLd data={faqSchema} />
 
       {/* Hero */}
-      <section className="relative isolate">
+      <section className="relative isolate z-10">
         <div className="bg-hero-mesh pointer-events-none absolute inset-0 -z-10" />
         <div className="bg-grid-faint pointer-events-none absolute inset-0 -z-10" />
 

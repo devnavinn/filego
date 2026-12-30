@@ -11,7 +11,7 @@ export function ToolsPage() {
 
     return (
         <main className="min-h-screen bg-background text-foreground">
-            <section className="relative isolate border-b border-border/60">
+            <section className="relative isolate z-10 border-b border-border/60">
                 <div className="bg-hero-mesh pointer-events-none absolute inset-0 -z-10" />
                 <div className="bg-grid-faint pointer-events-none absolute inset-0 -z-10" />
                 <div className="container mx-auto px-4 py-12 text-center sm:py-16 md:px-6">
